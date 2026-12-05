@@ -1169,6 +1169,44 @@ test('mail: SMTP2GO is used through its HTTP API with the verified sender', asyn
   }
 });
 
+test('mail: Brevo API uses a verified sender, API key header, and expected payload', async () => {
+  const { sendMail, mailConfigured, mailProvider } = require('../api/_mail');
+  const old = {
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    SMTP2GO_API_KEY: process.env.SMTP2GO_API_KEY,
+    BREVO_API_KEY: process.env.BREVO_API_KEY,
+    MAIL_FROM: process.env.MAIL_FROM,
+  };
+  process.env.RESEND_API_KEY = '';
+  process.env.SMTP2GO_API_KEY = '';
+  process.env.BREVO_API_KEY = 'brevo-api-test';
+  process.env.MAIL_FROM = '"DeiX OS <no-reply@example.com>"';
+  try {
+    assert.equal(mailConfigured(), true);
+    assert.equal(mailProvider(), 'brevo');
+    await sendMail({ to: 'support@deix.work.gd', subject: 'Help', html: '<p>Body</p>', text: 'Body' });
+    assert.equal(db.brevo.key, 'brevo-api-test');
+    assert.deepEqual(db.brevo.body.sender, { name: 'DeiX OS', email: 'no-reply@example.com' });
+    assert.deepEqual(db.brevo.body.to, [{ email: 'support@deix.work.gd' }]);
+    assert.equal(db.brevo.body.htmlContent, '<p>Body</p>');
+    assert.equal(db.brevo.body.textContent, 'Body');
+
+    db.brevoReject = true;
+    await assert.rejects(
+      () => sendMail({ to: 'support@deix.work.gd', subject: 'Help', html: '<p>Body</p>', text: 'Body' }),
+      (error) => error.mailFailure.provider === 'brevo'
+        && error.mailFailure.status === 400
+        && error.mailFailure.category === 'sender_or_address_rejected',
+    );
+    db.brevoReject = false;
+  } finally {
+    for (const [name, value] of Object.entries(old)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+});
+
 test('bot protection: password policy rejects common and identity passwords', async () => {
   // Распространённый пароль — отклоняется.
   const common = await registerAccount({

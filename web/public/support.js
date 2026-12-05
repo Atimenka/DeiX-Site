@@ -4,6 +4,31 @@ const form = document.getElementById('support-form');
 const submitButton = document.getElementById('submit-btn');
 const result = document.getElementById('support-result');
 const reasonSelect = document.getElementById('reason');
+let supportUser = null;
+
+function offerEmailFallback(error) {
+  showResult(result, 'err', error.message);
+  if (error.status !== 502 && error.status !== 503) return;
+
+  const email = document.getElementById('contact-email').value.trim();
+  const reason = reasonSelect.selectedOptions[0]?.textContent || '';
+  const message = document.getElementById('message').value.trim();
+  const subject = `[DeiX OS support] ${reason}`;
+  const body = [
+    `Contact email: ${email}`,
+    `Account username: ${supportUser && supportUser.username || ''}`,
+    `Reason: ${reason}`,
+    '',
+    'Message:',
+    message,
+  ].join('\n');
+  const href = `mailto:support@deix.work.gd?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  result.append(document.createTextNode(' '), el('a', {
+    class: 'support-fallback-link',
+    href,
+    text: tr('Открыть письмо с заполненным обращением'),
+  }));
+}
 
 async function initSupport() {
   const user = await fetchMe();
@@ -12,6 +37,7 @@ async function initSupport() {
     return;
   }
 
+  supportUser = user;
   const view = document.getElementById('support-view');
   view.hidden = false;
   document.getElementById('signed-in-as').textContent = `${tr('Вы вошли как')} ${user.username}.`;
@@ -47,7 +73,7 @@ form.addEventListener('submit', async (event) => {
     document.getElementById('message').value = '';
     reasonSelect.value = '';
   } catch (error) {
-    showResult(result, 'err', error.message);
+    offerEmailFallback(error);
   } finally {
     submitButton.disabled = false;
   }

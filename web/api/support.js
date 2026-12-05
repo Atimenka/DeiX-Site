@@ -66,8 +66,10 @@ module.exports = async function handler(req, res) {
     try {
       await sendMail({ to: SUPPORT_EMAIL, subject, text, html });
     } catch (error) {
-      const status = /mail provider answered (\d{3})\b/.exec(String(error && error.message || ''));
-      console.error('support email delivery failed:', status ? status[1] : 'provider error');
+      const failure = error && error.mailFailure
+        ? error.mailFailure
+        : { provider: 'unknown', category: 'unexpected_error' };
+      console.error('support email delivery failed:', JSON.stringify(failure));
       throw new HttpError(502, 'Не удалось отправить обращение. Попробуйте позже или напишите на support@deix.work.gd.');
     }
 
