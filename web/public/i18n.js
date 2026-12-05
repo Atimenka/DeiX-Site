@@ -147,6 +147,7 @@ const EN = {
   'Вы вошли как': 'Signed in as',
   'Не удалось загрузить список причин. Обновите страницу или напишите нам напрямую.': 'Could not load the reason list. Refresh the page or email us directly.',
   'Обращение отправлено в поддержку.': 'Your support request has been sent.',
+  'Открыть письмо с заполненным обращением': 'Open a prefilled email to send your request',
   'Режим сайта': 'Site mode',
   'Красота': 'Beauty',
   'Фембой': 'Femboy',
