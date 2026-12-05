@@ -434,10 +434,8 @@ function call(handler, body, { cookies = {}, headers } = {}) {
   });
 }
 
-function registerWithVerifiedEmail(body, options) {
-  const token = nodeCrypto.randomBytes(32).toString('hex');
-  db.registrationChallenges.push({ token_hash: nodeCrypto.createHash('sha256').update(token).digest('hex'), email: String(body.email || '').trim().toLowerCase(), expires_at: new Date(Date.now() + 60000).toISOString() });
-  return call(authHandler, { ...body, token }, options);
+function registerAccount(body, options) {
+  return call(authHandler, body, options);
 }
 
 function sessionOf(response) {
@@ -469,21 +467,21 @@ async function loginOwner() {
 }
 
 test('registration validates input and creates a signed-in account', async () => {
-  assert.equal((await registerWithVerifiedEmail({ ...REG, password2: 'other-pass' })).status, 400);
-  assert.equal((await registerWithVerifiedEmail({ ...REG, username: 'a b' })).status, 400);
-  assert.equal((await registerWithVerifiedEmail({ ...REG, email: 'nope' })).status, 400);
-  assert.equal((await registerWithVerifiedEmail({ ...REG, password: 'short', password2: 'short' })).status, 400);
-  assert.equal((await registerWithVerifiedEmail({ ...REG, website: 'bot' })).status, 400);
-  assert.equal((await registerWithVerifiedEmail({ ...REG, username: 'ATIMENKA' })).status, 409);
+  assert.equal((await registerAccount({ ...REG, password2: 'other-pass' })).status, 400);
+  assert.equal((await registerAccount({ ...REG, username: 'a b' })).status, 400);
+  assert.equal((await registerAccount({ ...REG, email: 'nope' })).status, 400);
+  assert.equal((await registerAccount({ ...REG, password: 'short', password2: 'short' })).status, 400);
+  assert.equal((await registerAccount({ ...REG, website: 'bot' })).status, 400);
+  assert.equal((await registerAccount({ ...REG, username: 'ATIMENKA' })).status, 409);
 
-  const ok = await registerWithVerifiedEmail(REG);
+  const ok = await registerAccount(REG);
   assert.equal(ok.status, 200);
   assert.equal(ok.json.user.username, 'Alice_1');
   const jar = sessionOf(ok);
   assert.ok(jar.deix_at && jar.deix_rt);
   assert.ok(ok.headers['set-cookie'].every((c) => /HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=2592000/.test(c)));
 
-  assert.equal((await registerWithVerifiedEmail({ ...REG, username: 'Alice_2' })).status, 409);
+  assert.equal((await registerAccount({ ...REG, username: 'Alice_2' })).status, 409);
 });
 
 test('login accepts username or email and rejects wrong passwords', async () => {
@@ -511,6 +509,7 @@ test('requests need an account; owner panel needs the owner role', async () => {
   assert.equal((await call(adminHandler, { action: 'list' })).status, 401);
 
   const user = sessionOf(await call(authHandler, { action: 'login', identifier: 'Alice_1', password: 'secret-pass' }));
+  db.profiles.get(db.tokens.get(user.deix_at)).email_verified = false;
   assert.equal((await call(adminHandler, { action: 'list' }, { cookies: user })).status, 403);
 
   assert.equal((await call(requestHandler, { action: 'submit', device_id: 'zz' }, { cookies: user })).status, 400);
@@ -710,6 +709,8 @@ function decode32(text) {
 test('dev keys: need login, are signed for the device, and are rate limited', async () => {
   assert.equal((await call(keysHandler, { action: 'issue', device_id: ID })).status, 401);
   const user = sessionOf(await call(authHandler, { action: 'login', identifier: 'Alice_1', password: 'brand-new-pass' }));
+  const userId = db.tokens.get(user.deix_at);
+  db.profiles.get(userId).email_verified = false;
   assert.equal((await call(keysHandler, { action: 'issue', device_id: 'zz' }, { cookies: user })).status, 400);
 
   const out = await call(keysHandler, { action: 'issue', device_id: ID.toUpperCase() }, { cookies: user });
@@ -742,7 +743,7 @@ test('dev keys: need login, are signed for the device, and are rate limited', as
 const FRESH = { 'x-forwarded-for': '5.5.5.5' };
 
 test('email domain check rejects disposable and mail-less domains but tolerates resolver failures', async () => {
-  const reg = (email, username) => registerWithVerifiedEmail({ ...REG, email, username }, { headers: FRESH });
+  const reg = (email, username) => registerAccount({ ...REG, email, username }, { headers: FRESH });
   const disposable = await reg('x@mailinator.com', 'Dom_1');
   assert.equal(disposable.status, 400);
   assert.match(disposable.json.error, /Одноразовые/);
@@ -753,35 +754,28 @@ test('email domain check rejects disposable and mail-less domains but tolerates 
   assert.equal((await reg('x@flaky.test', 'Dom_4')).status, 200);
 });
 
-test('registration requires a link, binds it to the email, and consumes it once', async () => {
-  process.env.RESEND_API_KEY = 're_test'; process.env.MAIL_FROM = 'DeiX <noreply@site.test>';
-  try {
-    const email = 'bob@example.org'; const headers = { 'x-forwarded-for': '6.6.6.6' };
-    assert.equal((await call(authHandler, { ...REG, email, username: 'Bob_1' }, { headers })).status, 400);
-    const count = db.users.size;
-    assert.equal((await call(authHandler, { action: 'request_registration', email }, { headers })).status, 200);
-    assert.equal(db.users.size, count);
-    const token = /register\?token=([0-9a-f]{64})/.exec(db.mails.at(-1).text)[1];
-    assert.equal((await call(authHandler, { action: 'registration_email', token })).json.email, email);
-    assert.equal((await call(authHandler, { ...REG, email: 'other@example.org', username: 'Bob_1', token }, { headers })).status, 400);
-    const reg = await call(authHandler, { ...REG, email, username: 'Bob_1', token }, { headers });
-    assert.equal(reg.status, 200); assert.equal(reg.json.user.email_verified, true);
-    assert.equal((await call(authHandler, { ...REG, email, username: 'Bob_2', token }, { headers })).status, 400);
-    assert.equal((await call(authHandler, { action: 'registration_email', token })).status, 400);
-  } finally { delete process.env.RESEND_API_KEY; delete process.env.MAIL_FROM; }
-});
-
-test('expired registration link cannot create an account', async () => {
-  const token = 'd'.repeat(64);
-  db.registrationChallenges.push({ token_hash: nodeCrypto.createHash('sha256').update(token).digest('hex'), email: 'expired@example.org', expires_at: new Date(Date.now() - 1000).toISOString() });
+test('registration works without a mail provider or confirmation token', async () => {
   const count = db.users.size;
-  assert.equal((await call(authHandler, { action: 'registration_email', token })).status, 400);
-  assert.equal((await call(authHandler, { ...REG, token, email: 'expired@example.org', username: 'Expired_1' }, { headers: { 'x-forwarded-for': '6.6.6.8' } })).status, 400);
-  assert.equal(db.users.size, count);
+  const response = await call(authHandler, { ...REG, email: 'direct@example.org', username: 'Direct_1' }, { headers: FRESH });
+  assert.equal(response.status, 200, JSON.stringify(response.json));
+  assert.equal(response.json.user.email_verified, true);
+  assert.equal(db.users.size, count + 1);
+  assert.equal(db.mails.length, 0);
+  assert.ok(sessionOf(response).deix_at);
 });
 
-test('registration request fails closed without mail', async () => {
-  assert.equal((await call(authHandler, { action: 'request_registration', email: 'dan@example.org' }, { headers: { 'x-forwarded-for': '6.6.6.7' } })).status, 503);
+test('legacy email-verification actions are disabled', async () => {
+  for (const body of [
+    { action: 'request_registration', email: 'old@example.org' },
+    { action: 'registration_email', token: 'a'.repeat(64) },
+    { action: 'resend_verification' },
+    { action: 'verify_email', token: 'a'.repeat(64) },
+  ]) {
+    const response = await call(authHandler, body, { headers: FRESH });
+    assert.equal(response.status, 410);
+  }
+  const config = await call(authHandler, { action: 'config' });
+  assert.equal(config.json.email_verification, false);
 });
 
 test('owner panel needs a two-factor session', async () => {
@@ -799,7 +793,7 @@ test('owner panel needs a two-factor session', async () => {
 
 test('two-factor lifecycle: enroll, login step, backup code, disable', async () => {
   const headers = { 'x-forwarded-for': '8.8.4.4' };
-  const reg = await registerWithVerifiedEmail({ ...REG, email: 'carol@example.net', username: 'Carol_1' }, { headers });
+  const reg = await registerAccount({ ...REG, email: 'carol@example.net', username: 'Carol_1' }, { headers });
   let jar = sessionOf(reg);
 
   assert.equal((await call(authHandler, { action: 'mfa_disable', code: GOOD_CODE }, { cookies: jar })).status, 400);
@@ -860,7 +854,7 @@ test('two-factor lifecycle: enroll, login step, backup code, disable', async () 
 
 test('two-factor can be disabled with a valid code', async () => {
   const headers = { 'x-forwarded-for': '8.8.4.5' };
-  let jar = sessionOf(await registerWithVerifiedEmail({ ...REG, email: 'erin@example.net', username: 'Erin_1' }, { headers }));
+  let jar = sessionOf(await registerAccount({ ...REG, email: 'erin@example.net', username: 'Erin_1' }, { headers }));
   const start = await call(authHandler, { action: 'mfa_enroll_start' }, { cookies: jar });
   jar = sessionOf(await call(authHandler, { action: 'mfa_enroll_finish', factor_id: start.json.factor_id, code: GOOD_CODE }, { cookies: jar }));
   assert.equal((await call(authHandler, { action: 'mfa_disable', code: '000000' }, { cookies: jar })).status, 401);
@@ -877,19 +871,10 @@ test('API errors are answered in English when the site asks for it', async () =>
   assert.equal(wrong.json.error, 'Wrong username or password');
   const unknown = await call(authHandler, { action: 'no_such_action' }, { headers });
   assert.equal(unknown.json.error, 'Unknown action');
-  const short = await registerWithVerifiedEmail({ ...REG, password: 'abc', password2: 'abc' }, { headers });
+  const short = await registerAccount({ ...REG, password: 'abc', password2: 'abc' }, { headers });
   assert.equal(short.json.error, 'The password must be at least 8 characters long');
   const russian = await call(authHandler, { action: 'no_such_action' }, { headers: { 'x-forwarded-for': '9.9.9.2' } });
   assert.equal(russian.json.error, 'Неизвестное действие');
-});
-
-test('registration email follows the language of the page', async () => {
-  process.env.RESEND_API_KEY = 're_test'; process.env.MAIL_FROM = 'DeiX <noreply@site.test>';
-  try {
-    const r = await call(authHandler, { action: 'request_registration', email: 'lang@example.net' }, { headers: { 'x-deix-lang': 'en', 'x-forwarded-for': '9.9.9.3' } });
-    assert.equal(r.status, 200);
-    assert.match(db.mails.at(-1).text, /https:\/\/site\.test\/en\/register\?token=[0-9a-f]{64}/);
-  } finally { delete process.env.RESEND_API_KEY; delete process.env.MAIL_FROM; }
 });
 
 function callGet(handler, url, headers) {
@@ -1150,38 +1135,21 @@ test('mail: SMTP2GO is used through its HTTP API with the verified sender', asyn
   }
 });
 
-test('Rate limit: подделанный X-Forwarded-For не сбрасывает счётчик', async () => {
-  const { clientIp } = require('../api/_lib');
-  assert.equal(clientIp({ headers: { 'x-real-ip': '5.6.7.8', 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }, socket: {} }), '5.6.7.8');
-  assert.equal(clientIp({ headers: { 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }, socket: {} }), '2.2.2.2');
-  assert.equal(clientIp({ headers: {}, socket: { remoteAddress: '::1' } }), '::1');
-  const token = '0'.repeat(64);
-  let last = 0;
-  for (let i = 1; i <= 21; i++) {
-    // Эмуляция края: клиент подставляет свой левый адрес, край дописывает настоящий.
-    const r = await call(authHandler, { action: 'verify_email', token },
-      { headers: { 'x-forwarded-for': `203.0.113.${i}, 9.9.9.9` } });
-    last = r.status;
-    if (i < 21) assert.equal(r.status, 400);
-  }
-  assert.equal(last, 429);
-});
-
 test('bot protection: password policy rejects common and identity passwords', async () => {
   // Распространённый пароль — отклоняется.
-  const common = await registerWithVerifiedEmail({
+  const common = await registerAccount({
     ...REG, username: 'Grace_1', email: 'grace@example.org', password: 'password123', password2: 'password123',
   });
   assert.equal(common.status, 400);
   assert.match(common.json.error, /распространён/);
   // Пароль с именем пользователя в себе — отклоняется.
-  const identity = await registerWithVerifiedEmail({
+  const identity = await registerAccount({
     ...REG, username: 'Grace_1', email: 'grace@example.org', password: 'grace-pass-1', password2: 'grace-pass-1',
   });
   assert.equal(identity.status, 400);
   assert.match(identity.json.error, /имя пользователя|почты/);
   // Нормальный пароль проходит.
-  const ok = await registerWithVerifiedEmail({
+  const ok = await registerAccount({
     ...REG, username: 'Grace_1', email: 'grace@example.org',
   });
   assert.equal(ok.status, 200);
@@ -1189,7 +1157,7 @@ test('bot protection: password policy rejects common and identity passwords', as
 
 test('login: failed attempt escalates the captcha and the account locks after 10 fails', async () => {
   // Регистрируем аккаунт, чтобы перебор работал по существующему логину.
-  const reg = await registerWithVerifiedEmail({ ...REG, username: 'Heidi_1', email: 'heidi@example.org' }, { headers: FRESH });
+  const reg = await registerAccount({ ...REG, username: 'Heidi_1', email: 'heidi@example.org' }, { headers: FRESH });
   assert.equal(reg.status, 200);
   // 10 неудавшихся входов с разных IP: IP-лимит не срабатывает,
   // но счётчик по аккаунту накапливается.
@@ -1209,7 +1177,7 @@ test('login: failed attempt escalates the captcha and the account locks after 10
 });
 
 test('password change requires the 2FA code when MFA is enabled', async () => {
-  const reg = await registerWithVerifiedEmail({ ...REG, username: 'Ivan_1', email: 'ivan@example.org' }, { headers: FRESH });
+  const reg = await registerAccount({ ...REG, username: 'Ivan_1', email: 'ivan@example.org' }, { headers: FRESH });
   assert.equal(reg.status, 200);
   const jar = sessionOf(reg);
   const userId = db.tokens.get(jar.deix_at);
@@ -1229,30 +1197,4 @@ test('bot protection: cross-site Sec-Fetch-Site is rejected', async () => {
     headers: { 'sec-fetch-site': 'cross-site' },
   });
   assert.equal(r.status, 403);
-});
-
-
-test('Brevo sends registration link before account creation', async () => {
-  process.env.BREVO_API_KEY = 'brevo-test-key'; process.env.MAIL_FROM = 'DeiX OS <sender@example.org>';
-  try {
-    const email = 'brevo-user@example.org'; const count = db.users.size;
-    assert.equal((await call(authHandler, { action: 'request_registration', email }, { headers: { 'x-forwarded-for': '7.7.7.7' } })).status, 200);
-    assert.equal(db.users.size, count);
-    assert.deepEqual(db.brevo.body.sender, { name: 'DeiX OS', email: 'sender@example.org' });
-    assert.deepEqual(db.brevo.body.to, [{ email }]);
-    const token = /register\?token=([0-9a-f]{64})/.exec(db.brevo.body.textContent)[1];
-    assert.equal((await call(authHandler, { ...REG, email, username: 'Brevo_1', token }, { headers: { 'x-forwarded-for': '7.7.7.7' } })).json.user.email_verified, true);
-  } finally { delete process.env.BREVO_API_KEY; delete process.env.MAIL_FROM; }
-});
-
-test('Brevo refusal does not create an account', async () => {
-  process.env.BREVO_API_KEY = 'brevo-test-key'; process.env.MAIL_FROM = 'sender@example.org'; db.brevoReject = true;
-  try {
-    const count = db.users.size;
-    assert.equal((await call(authHandler, { action: 'request_registration', email: 'brevo-failed@example.org' }, { headers: { 'x-forwarded-for': '7.7.7.8' } })).status, 502);
-    assert.equal(db.users.size, count);
-    const diagnostic = db.registrationChallenges.at(-1);
-    assert.equal(diagnostic.mail_error_status, 400);
-    assert.equal(diagnostic.mail_error_category, 'sender');
-  } finally { delete db.brevoReject; delete process.env.BREVO_API_KEY; delete process.env.MAIL_FROM; }
 });

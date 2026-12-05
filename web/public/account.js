@@ -2,7 +2,6 @@
 
 const TABS = ['overview', 'devices', 'key', 'security', 'sync'];
 let me = null;
-let mailEnabled = false;
 
 function showTab(name) {
   const tab = TABS.includes(name) ? name : 'overview';
@@ -24,7 +23,6 @@ function renderProfile() {
     el('span', { class: `badge ${me.role === 'owner' ? 'owner' : ''}`, text: me.role === 'owner' ? 'Owner' : tr('Пользователь') }),
     el('span', { class: `badge ${me.mfa ? 'on' : 'warn'}`, text: me.mfa ? tr('2FA включена') : tr('2FA выключена') }),
   );
-  renderMail();
   renderMfa();
   // Смена пароля требует код 2FA, когда двухфакторная аутентификация включена.
   const pwCodeLabel = document.getElementById('pw-code-label');
@@ -36,28 +34,12 @@ function renderProfile() {
   if (pwCodeText) pwCodeText.textContent = tr('Код 2FA для смены пароля');
 }
 
-function renderMail() {
-  const badge = document.getElementById('mail-badge');
-  const text = document.getElementById('mail-text');
-  const resend = document.getElementById('mail-resend');
-  badge.className = `badge ${me.email_verified ? 'on' : 'warn'}`;
-  badge.textContent = me.email_verified ? tr('Подтверждена') : tr('Не подтверждена');
-  resend.hidden = me.email_verified || !mailEnabled;
-  if (me.email_verified) text.textContent = tr('Адрес {email} подтверждён.', { email: me.email });
-  else if (mailEnabled) text.textContent = tr('Мы отправили письмо со ссылкой на {email}. Без подтверждения недоступны ключи и заявки.', { email: me.email });
-  else text.textContent = tr('Отправка писем на сервере не настроена, поэтому подтверждение пока не требуется.');
-}
 
 (async () => {
   me = await fetchMe();
   if (!me) {
     location.replace(lp('/login?next=/account'));
     return;
-  }
-  try {
-    mailEnabled = (await authApi({ action: 'config' })).email_verification === true;
-  } catch {
-    mailEnabled = false;
   }
   renderProfile();
   document.getElementById('account-view').hidden = false;
@@ -74,7 +56,6 @@ for (const button of document.querySelectorAll('#menu [data-tab]')) {
 }
 window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
-document.getElementById('mail-resend').addEventListener('click', (event) => resendVerification(event.currentTarget));
 
 let vaultData = null;
 

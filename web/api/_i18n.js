@@ -56,7 +56,7 @@ const EN = {
   'Нельзя назначить роль равную или выше своей': 'You cannot assign a role equal to or above your own',
   'Нельзя забрать роль равную или выше своей': 'You cannot revoke a role equal to or above your own',
   'Не авторизован': 'Not authorised',
-  'Подтвердите почту: ссылка отправлена в письме при регистрации.': 'Verify your email: the link was sent in the registration email.',
+  'Подтверждение почты временно отключено. Создайте аккаунт напрямую.': 'Email confirmation is temporarily disabled. Create an account directly.',
   'Некорректный Device ID': 'Invalid Device ID',
   'Неизвестное решение': 'Unknown decision',
   'Нужно значение open: true или false': 'The value open: true or false is required',

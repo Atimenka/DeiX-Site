@@ -288,32 +288,7 @@ async function siteStatusBanner() {
   }
 }
 
-async function resendVerification(button) {
-  button.disabled = true;
-  try {
-    await authApi({ action: 'resend_verification' });
-    toast(tr('Письмо отправлено. Проверьте почту.'), 'ok');
-  } catch (err) {
-    toast(err.message, 'err');
-    button.disabled = false;
-  }
-}
-
-async function accountBanners(user) {
-  if (!user.email_verified) {
-    let enabled = false;
-    try {
-      enabled = (await authApi({ action: 'config' })).email_verification === true;
-    } catch {
-      enabled = false;
-    }
-    if (enabled) {
-      const button = el('button', { class: 'btn small', type: 'button', text: tr('Отправить письмо ещё раз') });
-      button.addEventListener('click', () => resendVerification(button));
-      showBanner([el('span', { class: 'grow', text: tr('Почта {email} не подтверждена: без этого недоступны ключи и заявки.', { email: user.email }) }), button]);
-      return;
-    }
-  }
+function accountBanners(user) {
   if (user.role === 'owner' && !user.mfa) {
     showBanner([
       el('span', { class: 'grow', text: tr('Для панели Owner обязательна двухфакторная аутентификация.') }),

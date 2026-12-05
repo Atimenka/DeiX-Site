@@ -59,9 +59,11 @@ supabase db push
 
 Пользователи хранятся в Supabase Auth, имя и роль — в `public.profiles`.
 Регистрация идёт через сайт: почта, username, пароль, повтор пароля и
-капча Cloudflare Turnstile; почта проверяется на лету, а при настроенном почтовом ключе — письмом со ссылкой. Публичная
-регистрация Supabase выключена (`disable_signup`), аккаунты создаёт только
-серверная функция сайта.
+капча Cloudflare Turnstile; аккаунт создаётся и сразу подтверждается без
+кода или ссылки. В Supabase Auth включён `mailer_autoconfirm`; сайт создаёт
+пользователя через Admin API с `email_confirm: true`. Публичная регистрация
+Supabase выключена (`disable_signup`), аккаунты создаёт только сервер сайта.
+Проверки формата и DNS домена email сохранены, но владение адресом не проверяется.
 
 Owner назначает триггер `handle_new_user` (миграция
 `20261018120000_owner_claim.sql`): аккаунт, зарегистрированный с именем
@@ -79,9 +81,9 @@ owner. Пока owner не создан, имя может занять кто �
 Переменные окружения проекта Cloudflare Pages (root directory `web`):
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` (publishable), `SUPABASE_SERVICE_ROLE_KEY`
 (secret), `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` (secret), `DEV_KEY_PRIVATE`
-(secret), `SITE_URL` и почтовые ключи при включённой отправке. Все секреты
-добавляйте в Cloudflare Dashboard → Workers & Pages → Settings → Variables and
-Secrets. Пароли в репозитории не хранятся.
+(secret). Почтовые ключи для регистрации не нужны, пока подтверждение
+отключено. Все секреты добавляйте в Cloudflare Dashboard → Workers & Pages →
+Settings → Variables and Secrets. Пароли в репозитории не хранятся.
 
 ОС собирается с одной публичной константой (`src/devauth.rs`): адрес
 шлюза сайта. `service_role`, ключи Supabase и пароль Postgres в ОС не
