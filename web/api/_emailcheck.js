@@ -1,7 +1,35 @@
 'use strict';
 
-const dns = require('node:dns');
 const { HttpError } = require('./_lib');
+
+async function resolveCloudflareDns(domain, type) {
+  const query = new URL('https://cloudflare-dns.com/dns-query');
+  query.searchParams.set('name', domain);
+  query.searchParams.set('type', type);
+  const response = await fetch(query, { headers: { accept: 'application/dns-json' } });
+  if (!response.ok) throw Object.assign(new Error('DNS resolver unavailable'), { code: 'ESERVFAIL' });
+  const result = await response.json();
+  if (result.Status === 3) throw Object.assign(new Error('DNS name not found'), { code: 'ENOTFOUND' });
+  if (result.Status !== 0) throw Object.assign(new Error('DNS lookup failed'), { code: 'ESERVFAIL' });
+  return result.Answer || [];
+}
+
+function resolveMx(domain) {
+  if (process.env.DEIX_DNS_MODE === 'doh') {
+    return resolveCloudflareDns(domain, 'MX').then((answers) => answers.map((answer) => {
+      const match = /^([0-9]+)\s+(\S+)\.?$/.exec(String(answer.data || ''));
+      return match ? { priority: Number(match[1]), exchange: match[2] } : null;
+    }).filter(Boolean));
+  }
+  return require('node:dns').promises.resolveMx(domain);
+}
+
+function resolve4(domain) {
+  if (process.env.DEIX_DNS_MODE === 'doh') {
+    return resolveCloudflareDns(domain, 'A').then((answers) => answers.map((answer) => answer.data).filter(Boolean));
+  }
+  return require('node:dns').promises.resolve4(domain);
+}
 
 const DISPOSABLE = new Set(`
 mailinator.com guerrillamail.com guerrillamail.net guerrillamail.org guerrillamail.biz guerrillamail.de sharklasers.com
@@ -58,14 +86,14 @@ async function checkEmailDomain(email) {
     }
   }
   try {
-    const mx = await withTimeout(dns.promises.resolveMx(domain), DNS_TIMEOUT_MS);
+    const mx = await withTimeout(resolveMx(domain), DNS_TIMEOUT_MS);
     if (Array.isArray(mx) && mx.some((r) => r.exchange && r.exchange !== '.')) return;
     throw Object.assign(new Error('no mx'), { code: 'ENODATA' });
   } catch (err) {
     if (!HARD_DNS_ERRORS.has(err && err.code)) return;
   }
   try {
-    const a = await withTimeout(dns.promises.resolve4(domain), DNS_TIMEOUT_MS);
+    const a = await withTimeout(resolve4(domain), DNS_TIMEOUT_MS);
     if (Array.isArray(a) && a.length) return;
   } catch (err) {
     if (!HARD_DNS_ERRORS.has(err && err.code)) return;

@@ -1,0 +1,8 @@
+name = "deix-site"
+compatibility_date = "2026-12-05"
+compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
+pages_build_output_dir = "./public"
+
+[vars]
+# Cloudflare Workers has no native DNS resolver; use Cloudflare's DNS-over-HTTPS API.
+DEIX_DNS_MODE = "doh"

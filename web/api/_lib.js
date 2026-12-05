@@ -205,8 +205,8 @@ function readBody(req) {
 
 /**
  * Адрес клиента для rate-limit'ов. Левый край X-Forwarded-For может подделать
- * сам клиент, поэтому берём x-real-ip (ставит край Vercel), а без него —
- * ПРАВЫЙ край XFF: его дописывает край, и он от клиента не зависит.
+ * сам клиент, поэтому на Cloudflare Pages адаптер использует CF-Connecting-IP
+ * как доверенный x-real-ip; без него берём ПРАВЫЙ край XFF.
  */
 function clientIp(req) {
   const real = req.headers['x-real-ip'];
@@ -280,7 +280,7 @@ function sameOrigin(req) {
 /**
  * Грубый потолок запросов с одного адреса. Счётчик живёт в памяти одного
  * экземпляра функции, поэтому это защита от одиночного шумного клиента, а не
- * от распределённого потока: от него — фильтры Vercel (Attack Challenge Mode).
+ * от распределённого потока: для него настройте Cloudflare WAF / Rate limiting.
  */
 function floodGuard(req) {
   const max = Number(process.env.FLOOD_MAX_PER_MINUTE) || 300;
