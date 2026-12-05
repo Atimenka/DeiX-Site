@@ -74,6 +74,11 @@ const EN = {
   'Отправка писем на сервере не настроена': 'Email sending is not configured on the server',
   'Письмо уже отправлялось несколько раз. Попробуйте через час.': 'The email was already sent several times. Try again in an hour.',
   'Не удалось отправить письмо. Попробуйте позже.': 'Could not send the email. Try again later.',
+  'Слишком много обращений. Попробуйте позже.': 'Too many support requests. Try again later.',
+  'Выберите причину обращения': 'Choose a reason for contacting support',
+  'Обращение отправлено в поддержку.': 'Your support request has been sent.',
+  'Отправка обращений временно недоступна. Напишите на support@deix.work.gd.': 'Support submissions are temporarily unavailable. Email support@deix.work.gd.',
+  'Не удалось отправить обращение. Попробуйте позже или напишите на support@deix.work.gd.': 'Could not send your request. Try again later or email support@deix.work.gd.',
   'Слишком много попыток': 'Too many attempts',
   'Ссылка подтверждения повреждена': 'The confirmation link is damaged',
   'Ссылка недействительна или устарела. Запросите новое письмо в аккаунте.': 'The link is invalid or has expired. Request a new email in your account.',
@@ -142,6 +147,8 @@ const EN = {
 const PATTERNS = [
   [/^Не удалось подготовить загрузку в хранилище \(Storage (.+)\)$/, 'Could not prepare the upload to storage (Storage $1)'],
   [/^Пароль должен быть не короче (\d+) символов$/, 'The password must be at least $1 characters long'],
+  [/^Сообщение должно содержать не менее (\d+) символов$/, 'The message must be at least $1 characters long'],
+  [/^Сообщение не должно быть длиннее (\d+) символов$/, 'The message must be no longer than $1 characters'],
   [/^Не больше (\d+) ключей в час\. Попробуйте позже\.$/, 'No more than $1 keys per hour. Try again later.'],
   [/^Пользователь не найден: (.+)$/, 'User not found: $1'],
 ];

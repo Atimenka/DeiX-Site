@@ -81,9 +81,12 @@ owner. Пока owner не создан, имя может занять кто �
 Переменные окружения проекта Cloudflare Pages (root directory `web`):
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` (publishable), `SUPABASE_SERVICE_ROLE_KEY`
 (secret), `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` (secret), `DEV_KEY_PRIVATE`
-(secret). Почтовые ключи для регистрации не нужны, пока подтверждение
-отключено. Все секреты добавляйте в Cloudflare Dashboard → Workers & Pages →
-Settings → Variables and Secrets. Пароли в репозитории не хранятся.
+(secret). Подтверждение регистрации письмом отключено. Для отправки формы
+поддержки задайте переменную `MAIL_FROM` и один секрет: `RESEND_API_KEY`,
+`SMTP2GO_API_KEY` или `BREVO_API_KEY`; без них доступна прямая почта
+support@deix.work.gd. Секреты
+добавляйте в Cloudflare Dashboard → Workers & Pages → Settings → Variables and
+Secrets. Пароли в репозитории не хранятся.
 
 ОС собирается с одной публичной константой (`src/devauth.rs`): адрес
 шлюза сайта. `service_role`, ключи Supabase и пароль Postgres в ОС не

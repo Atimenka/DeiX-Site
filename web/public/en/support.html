@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support — DeiX OS</title>
+  <meta name="description" content="Contact DeiX OS support: sign in, choose a topic and send us a message.">
+  <meta name="theme-color" content="#109793">
+  <link rel="alternate" hreflang="ru" href="/support">
+  <link rel="alternate" hreflang="en" href="/en/support">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/theme.js"></script>
+  <link rel="preload" href="/vendor/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="support">
+  <main class="page wrap">
+    <div class="page-head">
+      <h1>DeiX OS <span class="grad">Support</span></h1>
+      <p>Tell us what you need help with. Your message will be sent to the support team. Sign in and provide an email address where we can reach you.</p>
+    </div>
+
+    <div class="panel need-login" id="need-login" hidden>
+      <h3>An account is required</h3>
+      <p class="hint">Sign in to send a support request. You will return to this form afterwards.</p>
+      <div class="row-gap">
+        <a class="btn primary" href="/en/login?next=/en/support">Sign in</a>
+        <a class="btn" href="/en/register?next=/en/support">Create an account</a>
+      </div>
+      <p class="hint support-direct">Can't sign in? Email us directly: <a href="mailto:support@deix.work.gd">support@deix.work.gd</a>.</p>
+    </div>
+
+    <div class="panel" id="support-view" hidden>
+      <p class="hint" id="signed-in-as"></p>
+      <form id="support-form" class="stack" autocomplete="on">
+        <label for="contact-email">Your email
+          <input id="contact-email" name="email" type="email" maxlength="254" autocomplete="email" required placeholder="you@example.com">
+          <span class="hint">Use an address where we can reply. It may differ from your account email.</span>
+        </label>
+        <label for="reason">Reason for contacting support
+          <select id="reason" name="reason" required>
+            <option value="">Choose a reason</option>
+          </select>
+        </label>
+        <label for="message">Message
+          <textarea id="message" name="message" minlength="10" maxlength="5000" rows="8" required placeholder="Describe the issue. Do not send passwords, 2FA codes or other secrets."></textarea>
+          <span class="hint">10 to 5000 characters. Do not include passwords or one-time codes.</span>
+        </label>
+        <button class="btn primary" id="submit-btn" type="submit" disabled>Send support request</button>
+      </form>
+      <div class="result" id="support-result" role="status" aria-live="polite" hidden></div>
+      <p class="hint support-direct">If the form is unavailable, email us directly: <a href="mailto:support@deix.work.gd">support@deix.work.gd</a>.</p>
+    </div>
+  </main>
+  <script src="/i18n.js"></script>
+  <script src="/site.js"></script>
+  <script src="/motion.js" defer></script>
+  <script src="/support.js"></script>
+</body>
+</html>
