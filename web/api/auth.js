@@ -2,8 +2,6 @@
 
 const crypto = require('node:crypto');
 const { checkEmailDomain } = require('./_emailcheck');
-const { mailConfigured, sendMail } = require('./_mail');
-const { MAIL, requestLang } = require('./_i18n');
 const {
   EMAIL_RE,
   HttpError,
@@ -47,9 +45,6 @@ const MFA_COOKIE = 'deix_mfa';
 const MFA_COOKIE_TTL_S = 5 * 60;
 const MFA_MAX_FAILS = 5;
 const MFA_WINDOW_MS = 10 * 60 * 1000;
-const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
-const VERIFY_SEND_MAX = 3;
-const VERIFY_SEND_WINDOW_MS = 60 * 60 * 1000;
 const BACKUP_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const BACKUP_COUNT = 8;
 const BACKUP_LENGTH = 10;
@@ -69,14 +64,6 @@ function publicUser(user) {
   };
 }
 
-// Базовый URL сайта для ссылок в письмах. В production лучше зафиксировать
-// custom domain через SITE_URL; fallback использует host текущего запроса.
-function siteUrl(req) {
-  const fixed = (process.env.SITE_URL || '').replace(/\/+$/, '');
-  if (fixed) return fixed;
-  return `https://${String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim()}`;
-}
-
 function validatePassword(password) {
   if (password.length < MIN_PASSWORD) {
     throw new HttpError(400, `Пароль должен быть не короче ${MIN_PASSWORD} символов`);
@@ -88,68 +75,6 @@ async function signIn(email, password) {
   const r = await auth('token?grant_type=password', { body: { email, password } });
   if (r.status !== 200 || !r.data || !r.data.access_token) return null;
   return r.data;
-}
-
-// Keep only bounded categories and HTTP status, never provider text or secrets.
-function mailFailureDiagnostic(error) {
-  const message = String(error && error.message || '');
-  const match = /^mail provider answered (\d{3})\b/.exec(message);
-  const status = match && Number(match[1]) >= 400 && Number(match[1]) <= 599 ? Number(match[1]) : null;
-  const lower = message.toLowerCase();
-  let category = 'other';
-  if (!match && /fetch failed|network|timeout|timed out/.test(lower)) category = 'network';
-  else if (/sender|from address|domain/.test(lower)) category = 'sender';
-  else if (/api.?key|unauthori[sz]ed|invalid key/.test(lower)) category = 'api_key';
-  else if (/ip address|ip not|unrecognised ip|unrecognized ip/.test(lower)) category = 'ip';
-  else if (/quota|credit|limit/.test(lower)) category = 'quota';
-  else if (/account|suspended|activat/.test(lower)) category = 'account';
-  return { mail_error_status: status, mail_error_category: category };
-}
-
-async function requestRegistration(req, res, body) {
-  const ip = clientIp(req);
-  const email = String(body.email || '').trim().toLowerCase();
-  if (body.website) throw new HttpError(400, 'Регистрация отклонена');
-  if (!EMAIL_RE.test(email)) throw new HttpError(400, 'Укажите корректную почту');
-  if (!mailConfigured()) throw new HttpError(503, 'Отправка писем на сервере не настроена');
-  const ipKey = `reg-request:${ip}`;
-  const emailKey = `reg-request-email:${email}`;
-  if (overLimit(ipKey, REGISTER_MAX, REGISTER_WINDOW_MS) || overLimit(emailKey, VERIFY_SEND_MAX, VERIFY_SEND_WINDOW_MS)) {
-    throw new HttpError(429, 'Слишком много запросов. Попробуйте позже.');
-  }
-  await verifyCaptcha(body.captcha, ip);
-  await checkEmailDomain(email);
-  recordHit(ipKey);
-  recordHit(emailKey);
-  const token = crypto.randomBytes(32).toString('hex');
-  await sb('registration_challenges', { method: 'POST', body: {
-    email, token_hash: sha256(token), expires_at: new Date(Date.now() + VERIFY_TTL_MS).toISOString(),
-  } });
-  const lang = requestLang(req);
-  const link = `${siteUrl(req)}${lang === 'en' ? '/en' : ''}/register?token=${token}`;
-  const text = lang === 'en'
-    ? `To confirm your email and finish creating your DeiX account, open this link: ${link}\nThe link expires in 24 hours. If you did not request it, ignore this email.`
-    : `Чтобы подтвердить почту и завершить создание аккаунта DeiX, откройте ссылку: ${link}\nСсылка действует 24 часа. Если вы не запрашивали её, просто игнорируйте письмо.`;
-  try {
-    await sendMail({ to: email, subject: lang === 'en' ? 'Confirm your email — DeiX' : 'Подтвердите почту — DeiX', text, html: `<p>${lang === 'en' ? 'Confirm your email and finish registration:' : 'Подтвердите почту и завершите регистрацию:'}</p><p><a href="${link.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])}">${lang === 'en' ? 'Finish registration' : 'Завершить регистрацию'}</a></p><p>${lang === 'en' ? 'This link expires in 24 hours. Ignore it if you did not request it.' : 'Ссылка действует 24 часа. Если вы не запрашивали её, игнорируйте письмо.'}</p>` });
-  } catch (e) {
-    console.error('registration mail failed:', e && e.message);
-    try {
-      await sb(`registration_challenges?token_hash=eq.${sha256(token)}`, { method: 'PATCH', body: mailFailureDiagnostic(e) });
-    } catch (diagnosticError) {
-      console.error('registration mail diagnostic could not be saved');
-    }
-    throw new HttpError(502, 'Не удалось отправить письмо. Попробуйте позже.');
-  }
-  return send(res, 200, { ok: true });
-}
-
-async function registrationEmail(req, res, body) {
-  const token = String(body.token || '');
-  if (!/^[0-9a-f]{64}$/.test(token)) throw new HttpError(400, 'Ссылка недействительна или устарела. Запросите новое письмо.');
-  const rows = await sb(`registration_challenges?token_hash=eq.${sha256(token)}&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&select=email&limit=1`);
-  if (!rows || !rows[0]) throw new HttpError(400, 'Ссылка недействительна или устарела. Запросите новое письмо.');
-  return send(res, 200, { ok: true, email: rows[0].email });
 }
 
 async function register(req, res, body) {
@@ -186,11 +111,6 @@ async function register(req, res, body) {
   const taken = await sb(`profiles?username=ilike.${encodeURIComponent(username)}&select=id&limit=1`);
   if (Array.isArray(taken) && taken.length) throw new HttpError(409, 'Это имя пользователя уже занято');
 
-  const token = String(body.token || '');
-  if (!/^[0-9a-f]{64}$/.test(token) || !(await rpc('consume_registration_challenge', { p_token_hash: sha256(token), p_email: email }))) {
-    throw new HttpError(400, 'Ссылка недействительна или устарела. Запросите новое письмо.');
-  }
-
   const created = await auth('admin/users', {
     admin: true,
     body: { email, password, email_confirm: true, user_metadata: { username } },
@@ -211,58 +131,6 @@ async function register(req, res, body) {
     ok: true,
     user: { id: created.data.id, username, email, role: 'user', email_verified: true, mfa: false, aal: 'aal1' },
   });
-}
-
-async function sendVerification(req, userId, email, username) {
-  const token = crypto.randomBytes(32).toString('hex');
-  await sb('email_verifications', {
-    method: 'POST',
-    body: { user_id: userId, token_hash: sha256(token), expires_at: new Date(Date.now() + VERIFY_TTL_MS).toISOString() },
-  });
-  const lang = requestLang(req);
-  const link = `${siteUrl(req)}${lang === 'en' ? '/en' : ''}/verify?token=${token}`;
-  const mail = MAIL[lang];
-  try {
-    await sendMail({
-      to: email,
-      subject: mail.subject,
-      text: mail.text(username, link),
-      html: mail.html(username, link),
-    });
-    return 'sent';
-  } catch (e) {
-    console.error('verification mail failed:', e && e.message);
-    return 'failed';
-  }
-}
-
-async function resendVerification(req, res) {
-  const user = await requireUser(req, res);
-  if (user.emailVerified) throw new HttpError(400, 'Почта уже подтверждена');
-  if (!mailConfigured()) throw new HttpError(503, 'Отправка писем на сервере не настроена');
-  const key = `vsend:${user.id}`;
-  if (overLimit(key, VERIFY_SEND_MAX, VERIFY_SEND_WINDOW_MS)) {
-    throw new HttpError(429, 'Письмо уже отправлялось несколько раз. Попробуйте через час.');
-  }
-  recordHit(key);
-  const result = await sendVerification(req, user.id, user.email, user.username);
-  if (result !== 'sent') throw new HttpError(502, 'Не удалось отправить письмо. Попробуйте позже.');
-  return send(res, 200, { ok: true });
-}
-
-async function verifyEmail(req, res, body) {
-  const ip = clientIp(req);
-  if (overLimit(`vmail:${ip}`, 20, 60 * 60 * 1000)) throw new HttpError(429, 'Слишком много попыток');
-  recordHit(`vmail:${ip}`);
-  const token = String(body.token || '');
-  if (!/^[0-9a-f]{64}$/.test(token)) throw new HttpError(400, 'Ссылка подтверждения повреждена');
-  const hash = sha256(token);
-  const now = encodeURIComponent(new Date().toISOString());
-  const rows = await sb(`email_verifications?token_hash=eq.${hash}&used_at=is.null&expires_at=gt.${now}&select=id,user_id&limit=1`);
-  if (!rows[0]) throw new HttpError(400, 'Ссылка недействительна или устарела. Запросите новое письмо в аккаунте.');
-  await sb(`email_verifications?id=eq.${rows[0].id}`, { method: 'PATCH', body: { used_at: new Date().toISOString() } });
-  await sb(`profiles?id=eq.${rows[0].user_id}`, { method: 'PATCH', body: { email_verified: true } });
-  return send(res, 200, { ok: true });
 }
 
 async function login(req, res, body) {
@@ -567,7 +435,7 @@ module.exports = async function handler(req, res) {
           ok: true,
           captcha: captchaEnabled(),
           captcha_site_key: captchaEnabled() ? TURNSTILE_SITE_KEY : null,
-          email_verification: mailConfigured(),
+          email_verification: false,
         });
       case 'me': {
         const token = cookieValue(req, 'deix_at');
@@ -581,14 +449,15 @@ module.exports = async function handler(req, res) {
         }
         return send(res, 200, { ok: true, user: shown });
       }
-      case 'request_registration':
-        return await requestRegistration(req, res, body);
-      case 'registration_email':
-        return await registrationEmail(req, res, body);
       case 'register':
         return await register(req, res, body);
       case 'login':
         return await login(req, res, body);
+      case 'request_registration':
+      case 'registration_email':
+      case 'resend_verification':
+      case 'verify_email':
+        throw new HttpError(410, 'Подтверждение почты временно отключено. Создайте аккаунт напрямую.');
       case 'mfa_verify':
         return await mfaVerify(req, res, body);
       case 'mfa_status':
@@ -601,10 +470,6 @@ module.exports = async function handler(req, res) {
         return await mfaDisable(req, res, body);
       case 'mfa_backup_regenerate':
         return await mfaBackupRegenerate(req, res, body);
-      case 'resend_verification':
-        return await resendVerification(req, res);
-      case 'verify_email':
-        return await verifyEmail(req, res, body);
       case 'logout':
         return await logout(req, res);
       case 'change_password':

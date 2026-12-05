@@ -206,7 +206,7 @@
         <p class="sub reveal">Пароль хранится у Supabase Auth, сессия — в HttpOnly-cookie, формы защищены от ботов.</p>
         <div class="bento">
           <div class="card reveal"><div class="ico"><svg class="icon"><use href="/icons.svg#qr"/></svg></div><h3>Двухфакторный вход</h3><p>Любое TOTP-приложение: Google Authenticator, Aegis, 1Password. Восемь резервных кодов на случай потери телефона. Для панели Owner 2FA обязательна.</p></div>
-          <div class="card reveal d1"><div class="ico"><svg class="icon"><use href="/icons.svg#mail"/></svg></div><h3>Проверка почты</h3><p>Одноразовые адреса и домены без почтового сервера отклоняются, а письмо со ссылкой подтверждает владение адресом.</p></div>
+          <div class="card reveal d1"><div class="ico"><svg class="icon"><use href="/icons.svg#mail"/></svg></div><h3>Без подтверждения почты</h3><p>Аккаунт создаётся сразу — письмо с проверочной ссылкой не отправляется.</p></div>
           <div class="card reveal d2"><div class="ico"><svg class="icon"><use href="/icons.svg#key"/></svg></div><h3>Ключи с подписью</h3><p>ECDSA P-256 над Device ID и случайным nonce. Закрытый ключ хранится только на сервере, открытый вшит в систему.</p></div>
         </div>
       </div>
@@ -221,7 +221,7 @@
           <details><summary>Как запустить DeiX?</summary><p>Соберите проект скриптом <code>./build.sh</code> и запустите <code>./run.sh</code>: система стартует в QEMU. Подробности — в README репозитория.</p></details>
           <details><summary>Зачем нужен dev-режим?</summary><p>Он открывает root-оболочку для разработки и отладки. В обычной работе система неизменяема: /system смонтирован только для чтения.</p></details>
           <details><summary>Потерял телефон с кодами 2FA. Что делать?</summary><p>Войдите с резервным кодом: он отключит 2FA, и её можно будет подключить заново на новом телефоне. Каждый резервный код работает один раз.</p></details>
-          <details><summary>Не приходит письмо подтверждения</summary><p>Проверьте папку «Спам» и запросите письмо ещё раз из аккаунта. Ссылка действует 24 часа.</p></details>
+          <details><summary>Нужно ли подтверждать почту?</summary><p>Подтверждение почты временно отключено: аккаунт создаётся и сразу доступен для входа.</p></details>
         </div>
         <div class="cta-band reveal">
           <h2>Попробуйте DeiX сами</h2>

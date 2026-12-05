@@ -190,7 +190,7 @@
         <p class="sub reveal">Dev mode enables a root shell and drops the system integrity guarantees. The key is signed by the project owner and works on one device, once.</p>
         <div class="steps">
           <div class="step reveal"><h3>Find your Device ID</h3><p>Run <code>dev id</code> in DeiX. It prints the 32-character device identifier.</p></div>
-          <div class="step reveal d1"><h3>Sign in to the site</h3><p>Create an account, verify your email and paste the Device ID under “Account” → “Dev key”.</p></div>
+          <div class="step reveal d1"><h3>Sign in to the site</h3><p>Create an account and paste the Device ID under “Account” → “Dev key”.</p></div>
           <div class="step reveal d2"><h3>Get the key</h3><p>The site issues a signed key while the owner accepts requests. The key is shown once and is not stored anywhere.</p></div>
           <div class="step reveal d3"><h3>Turn the mode on</h3><p>In DeiX: <code>dev unlock KEY</code>, then <code>dev on</code>. No network is needed at that point.</p></div>
         </div>
@@ -205,7 +205,7 @@
         <p class="sub reveal">The password lives in Supabase Auth, the session in an HttpOnly cookie, and forms are protected from bots.</p>
         <div class="bento">
           <div class="card reveal"><div class="ico"><svg class="icon"><use href="/icons.svg#qr"/></svg></div><h3>Two-factor sign-in</h3><p>Any TOTP app: Google Authenticator, Aegis, 1Password. Eight backup codes in case you lose your phone. 2FA is mandatory for the Owner panel.</p></div>
-          <div class="card reveal d1"><div class="ico"><svg class="icon"><use href="/icons.svg#mail"/></svg></div><h3>Email verification</h3><p>Disposable addresses and domains without a mail server are rejected, and an email with a link confirms you own the address.</p></div>
+          <div class="card reveal d1"><div class="ico"><svg class="icon"><use href="/icons.svg#mail"/></svg></div><h3>No email confirmation</h3><p>Accounts are created immediately. No confirmation email or verification link is sent.</p></div>
           <div class="card reveal d2"><div class="ico"><svg class="icon"><use href="/icons.svg#key"/></svg></div><h3>Signed keys</h3><p>ECDSA P-256 over the Device ID and a random nonce. The private key lives on the server only; the public key is built into the system.</p></div>
         </div>
       </div>
@@ -220,7 +220,7 @@
           <details><summary>How do I run DeiX?</summary><p>Build the project with <code>./build.sh</code> and start <code>./run.sh</code>: the system boots in QEMU. See the repository README for details.</p></details>
           <details><summary>What is dev mode for?</summary><p>It opens a root shell for development and debugging. In normal use the system is immutable: /system is mounted read-only.</p></details>
           <details><summary>I lost the phone with my 2FA codes. What now?</summary><p>Sign in with a backup code: it turns 2FA off, and you can enable it again on a new phone. Each backup code works once.</p></details>
-          <details><summary>The confirmation email does not arrive</summary><p>Check your spam folder and request the email again from your account. The link is valid for 24 hours.</p></details>
+          <details><summary>Do I need to confirm my email?</summary><p>Email confirmation is temporarily disabled. You can create an account and sign in directly.</p></details>
         </div>
         <div class="cta-band reveal">
           <h2>Try DeiX yourself</h2>

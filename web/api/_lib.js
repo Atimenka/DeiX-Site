@@ -6,7 +6,6 @@ const ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET || '';
 const TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY || '';
 
-const { mailConfigured } = require('./_mail');
 const { requestLang, translatePayload } = require('./_i18n');
 
 const ACCESS_COOKIE = 'deix_at';
@@ -446,19 +445,12 @@ async function requireManager(req, res) {
   return user;
 }
 
-/** Без подтверждённой почты ключи и заявки недоступны — но только если сервер умеет слать письма. */
-function requireVerified(user) {
-  if (mailConfigured() && !user.emailVerified) {
-    throw new HttpError(403, 'Подтвердите почту: ссылка отправлена в письме при регистрации.', 'email_unverified');
-  }
-}
 
 module.exports = {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
   cookie,
   cookieValue,
-  requireVerified,
   tokenAal,
   verifiedTotp,
   DEVICE_ID_RE,

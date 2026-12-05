@@ -19,7 +19,7 @@
       <h2>A <span class="grad">DeiX</span> account in a minute</h2>
       <p>Link a device, get a dev-mode key and follow your requests.</p>
       <ul class="auth-points">
-        <li><svg class="icon"><use href="/icons.svg#mail"/></svg>We check the address on the fly, and an email with a link confirms ownership</li>
+        <li><svg class="icon"><use href="/icons.svg#mail"/></svg>Create an account and sign in right away — no email confirmation link is needed</li>
         <li><svg class="icon"><use href="/icons.svg#qr"/></svg>Two-factor sign-in with any TOTP app — optional</li>
         <li><svg class="icon"><use href="/icons.svg#shield"/></svg>Cloudflare Turnstile bot protection with no puzzles</li>
       </ul>
@@ -27,14 +27,13 @@
 
     <div class="panel auth-card">
       <h1>Sign up</h1>
-      <p class="hint lead">First confirm your email using the link, then create your account.</p>
-      <form id="request-form" class="stack"><label>Email <input id="request-email" type="email" required autocomplete="email"></label><div class="hp" aria-hidden="true"><input id="request-website" tabindex="-1" autocomplete="off"></div><div id="captcha-request"></div><button class="btn primary block large" id="request-btn" type="submit">Send confirmation link</button></form>
-      <form id="register-form" class="stack" autocomplete="off" hidden>
+      <p class="hint lead">Create your account and sign in right away. Email confirmation is temporarily disabled.</p>
+      <form id="register-form" class="stack" autocomplete="off">
         <label>Username
           <input id="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" autofocus>
           <span class="hint">3–24 characters: Latin letters, digits and _</span>
         </label>
-        <label>Email <input id="email" type="email" required autocomplete="email" readonly></label>
+        <label>Email <input id="email" type="email" required autocomplete="email"></label>
         <label>Password
           <input id="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
           <span class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>

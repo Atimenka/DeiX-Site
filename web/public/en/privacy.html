@@ -29,7 +29,7 @@
           <a href="#s-summary">2. In short</a>
           <a href="#s-who">3. Who processes data</a>
           <a href="#s-data">4. What data we process</a>
-          <a href="#s-email">5. Email verification</a>
+          <a href="#s-email">5. Email confirmation</a>
           <a href="#s-cookies">6. Cookies and browser storage</a>
           <a href="#s-vault">7. Encrypted browser vault</a>
           <a href="#s-purposes">8. Purposes and legal bases</a>
@@ -80,7 +80,7 @@
         <section id="s-who">
           <h2>3. Who processes data</h2>
           <p>3.1. The <b>operator</b> decides which data is needed and why. The operator can see the data that exists in the project database and uses it only to run the Service and to keep it secure.</p>
-          <p>3.2. <b>Infrastructure providers</b> process data on behalf of the operator: Cloudflare Pages (hosting of the site and functions), Supabase (database, accounts, file storage), Cloudflare (delivery network and Turnstile captcha). If the operator turns on email sending, the mail service SMTP2GO, Resend or Brevo is added. Details are in section 10.</p>
+          <p>3.2. <b>Infrastructure providers</b> process data on behalf of the operator: Cloudflare Pages (hosting of the site and functions), Supabase (database, accounts, file storage), Cloudflare (delivery network and Turnstile captcha). Details about data processors are in section 10.</p>
           <p>3.3. The <b>Owner role</b> in the website interface is the operator. Other users see only their own data and the public pages.</p>
         </section>
 
@@ -88,14 +88,14 @@
           <h2>4. What data we process</h2>
 
           <h3>4.1. Account</h3>
-          <p>When you register you provide a username (3–24 characters: Latin letters, digits, underscore), an email address and a password (8–72 characters). The Service stores: the email address, the username, the role (<code>user</code> or <code>owner</code>), the creation date, the “email verified” flag and the <b>password hash</b> (created and stored by Supabase Auth; the password itself is never saved). The password confirmation field exists only to catch typos and is not saved.</p>
+          <p>When you register you provide a username (3–24 characters: Latin letters, digits, underscore), an email address and a password (8–72 characters). The Service stores: the email address, the username, the role (<code>user</code> or <code>owner</code>), the creation date, the legacy “email verified” profile flag (not used to restrict features), and the <b>password hash</b> (created and stored by Supabase Auth; the password itself is never saved). The password confirmation field exists only to catch typos and is not saved.</p>
           <p>The username is unique and is visible to the operator in the request list. The email is not shown to the operator in the request list, but is available to the operator as the database administrator.</p>
 
           <h3>4.2. Two-factor authentication</h3>
           <p>If you turn on TOTP, Supabase Auth stores the one-time code secret (the factor). The Service also creates 8 backup codes; the database holds <b>only their SHA-256 hashes</b> and a used marker. The codes themselves are shown to you once, when they are created. Two-factor authentication is mandatory for the Owner.</p>
 
-          <h3>4.3. Email verification</h3>
-          <p>For the verification link the Service creates a random token. The database holds its SHA-256 hash, the expiry (24 hours) and the time of use; the token itself exists only in the email. See section 5.</p>
+          <h3>4.3. Email confirmation</h3>
+          <p>Temporarily disabled: account creation does not require a confirmation code or link. The profile flag is retained for compatibility but is not used to restrict features.</p>
 
           <h3>4.4. Device linking</h3>
           <p>To link a device to an account the OS creates a device identifier (32 random hexadecimal characters; it is not derived from serial numbers or other hardware traits) and receives a short code. You enter that code on the Account page. The Service stores the device identifier, before linking the code and its expiry (10 minutes), and after linking the account and the time of linking.</p>
@@ -110,7 +110,7 @@
           <p>OS images and update packages are published by the Owner. The database stores the version, description, size, checksums, file path, download counter and the name of the Owner who created the record. The download counter is a total and is not tied to a person.</p>
 
           <h3>4.8. Technical connection data</h3>
-          <p>With every request to the site your browser or the OS transmits an IP address, a User-Agent string and the time of the request. This data passes through Cloudflare Pages infrastructure (and Supabase when API features are used). The Service uses the IP address to protect against abuse: it limits the number of registrations, failed sign-ins, email verifications, downloads and update requests. These counters live <b>in the memory of the function instance</b> and disappear when it stops; the IP address is not written to the database. The operator keeps no logs of IP addresses of his own and no “profiles” of visitors. Cloudflare logs are governed by the provider’s policy and plan (section 10).</p>
+          <p>With every request to the site your browser or the OS transmits an IP address, a User-Agent string and the time of the request. This data passes through Cloudflare Pages infrastructure (and Supabase when API features are used). The Service uses the IP address to protect against abuse: it limits the number of registrations, failed sign-ins, registrations, downloads and update requests. These counters live <b>in the memory of the function instance</b> and disappear when it stops; the IP address is not written to the database. The operator keeps no logs of IP addresses of his own and no “profiles” of visitors. Cloudflare logs are governed by the provider’s policy and plan (section 10).</p>
 
           <h3>4.9. What we do not collect</h3>
           <ul class="legal-list">
@@ -122,11 +122,10 @@
         </section>
 
         <section id="s-email">
-          <h2>5. Email verification</h2>
-          <p>5.1. <b>Domain check at registration (always active).</b> The Service rejects addresses from a list of disposable mail services and checks through DNS that the domain after the “@” has a mail server (an MX record, or an IPv4 address record if there is none). For this the server function sends the public DNS resolver <b>only the domain part</b> of the address; the local part (before the “@”) is not transmitted. If the DNS query itself fails because of an outage, the address is not rejected: a resolver failure does not prove that there is no mail. This check does not prove that the mailbox exists or belongs to you.</p>
-          <p>5.2. <b>Verification link email (active if the operator turned sending on).</b> After registration an email with a link is sent to the address you gave. The token in the link is random (256 bits), valid for 24 hours and works once; only its hash is stored in the database. The mail is sent by the mail service SMTP2GO, Resend or Brevo in the language of the page you registered on: it receives your address, your username and the text of the message. You can request another email in your account no more than three times per hour.</p>
-          <p>5.3. <b>What verification does.</b> New accounts can only be created after the address is confirmed through an email link. If email sending is unavailable, registration is unavailable. Existing unverified accounts may still sign in; when email is configured, they cannot obtain dev-mode keys or submit requests until verified.</p>
-          <p>5.4. <b>Which emails we send.</b> Only service messages: the verification link. There are no newsletters, news or advertising, and there will be none without your separate consent.</p>
+          <h2>5. Email confirmation is temporarily disabled</h2>
+          <p>5.1. <b>No confirmation code or link is required.</b> The Service creates an account immediately after registration and signs you in. Supabase Auth is configured to auto-confirm accounts created by the Service. The email address is stored for sign-in; this flow does not prove that you own the mailbox.</p>
+          <p>5.2. <b>Address checks.</b> The Service still rejects disposable-email domains and checks through DNS that the domain after “@” has an MX or A record. Only the domain part is sent to a public DNS resolver. This check does not prove that a mailbox exists or belongs to you.</p>
+          <p>5.3. <b>Email delivery.</b> The site does not send registration-confirmation messages while this option is disabled. SMTP2GO, Resend and Brevo are not sent your address for registration verification. Existing verification tables remain in the database schema but the site no longer writes to or checks them.</p>
         </section>
 
         <section id="s-cookies">
@@ -178,7 +177,7 @@
               <tbody>
                 <tr><td>Creating an account and signing in</td><td>email, username, password hash, role, session cookies</td><td>Performance of the service you requested (Art. 6(1)(b) GDPR); in Russia, your consent given by entering data at registration.</td></tr>
                 <tr><td>Protection against abuse (captcha, IP limits, 2FA)</td><td>IP address in function memory, 2FA tokens, backup code hashes</td><td>Legitimate interest in the security of the Service (Art. 6(1)(f) GDPR).</td></tr>
-                <tr><td>Email verification</td><td>domain part of the address, token hash, verified flag</td><td>Performance of the service and legitimate interest in protecting against mass registration (Art. 6(1)(b), (f)).</td></tr>
+                <tr><td>Account creation and abuse prevention</td><td>email domain, disposable-domain check</td><td>Performance of the service and legitimate interest in protecting against mass registration (Art. 6(1)(b), (f)).</td></tr>
                 <tr><td>Device linking and dev-mode key requests</td><td>device identifier, device name, note, status, issuance counter</td><td>Performance of the service you requested (Art. 6(1)(b)).</td></tr>
                 <tr><td>Delivering images and updates</td><td>IP address (in the infrastructure and in memory for limits), total download counter</td><td>Legitimate interest in delivering and protecting the Service (Art. 6(1)(f)).</td></tr>
                 <tr><td>Answering requests about your rights, complying with the law</td><td>data needed to verify identity and respond</td><td>Legal obligation and legitimate interest (Art. 6(1)(c), (f)).</td></tr>
@@ -194,7 +193,7 @@
             <li><b>Passwords:</b> stored only as hashes (Supabase Auth); a wrong password at sign-in gets the same answer and an artificial pause, so as not to reveal whether an account exists.</li>
             <li><b>Connection:</b> all traffic uses HTTPS; cookies carry the Secure, HttpOnly and SameSite=Strict flags.</li>
             <li><b>Strict CSP:</b> only the site’s own scripts and styles and the captcha script are allowed; embedding the site in frames is forbidden.</li>
-            <li><b>Brute-force protection:</b> a captcha on registration and sign-in, limits on registrations, failed sign-ins, 2FA codes, emails and downloads, and a hidden trap field for bots.</li>
+            <li><b>Brute-force protection:</b> a captcha on registration and sign-in, limits on registrations, failed sign-ins, 2FA codes and downloads, and a hidden trap field for bots.</li>
             <li><b>2FA:</b> TOTP optional for everyone and mandatory for the Owner; backup codes are stored as hashes and work once.</li>
             <li><b>Database:</b> row-level security (RLS) of Supabase is enabled for the tables; the full-access server key is kept only in the function settings and never reaches the browser.</li>
             <li><b>Files:</b> images and updates are in private storage; a download link is signed and valid for 5 minutes.</li>
@@ -213,7 +212,6 @@
                 <tr><td>Cloudflare, Inc. (Pages)</td><td>Hosting, CDN and server functions</td><td>IP address, User-Agent, address and time of the request, request contents (including the password at sign-in, while it travels over HTTPS)</td><td>Cloudflare network; Functions run on Cloudflare infrastructure</td></tr>
                 <tr><td>Supabase</td><td>Database, accounts, file storage</td><td>The data from section 4 and the appendix: email, name, role, password hash, service records, image files</td><td>Region eu-west-1 (Ireland)</td></tr>
                 <tr><td>Cloudflare Inc. (Turnstile)</td><td>“Human or bot” check on registration and sign-in</td><td>IP address, browser information, the result of the check</td><td>Cloudflare network, worldwide</td></tr>
-                <tr><td>SMTP2GO, Resend or Brevo</td><td>Sending verification link emails — only if the operator turned sending on</td><td>Email address, username, text of the message</td><td>Determined by the chosen service</td></tr>
                 <tr><td>GitHub, Inc.</td><td>Hosting of the source code; links on the site lead to it</td><td>GitHub receives no data from the Service. When you follow a link, GitHub’s rules apply</td><td>United States</td></tr>
               </tbody>
             </table>
@@ -239,7 +237,7 @@
               <tbody>
                 <tr><td>Account: email, name, role, password hash, 2FA factor</td><td>As long as the account exists; deleted together with it.</td></tr>
                 <tr><td>Hashes of 2FA backup codes</td><td>Until the codes are regenerated, 2FA is turned off or the account is deleted.</td></tr>
-                <tr><td>Email verification tokens (hash)</td><td>Valid for 24 hours; records are not deleted automatically and are deleted together with the account.</td></tr>
+                <tr><td>Legacy email-confirmation token hashes</td><td>No new records are created while confirmation is disabled.</td></tr>
                 <tr><td>Device links</td><td>As long as the account exists; deleted with it. An unused link code is valid for a limited time.</td></tr>
                 <tr><td>Key issuance counter</td><td>As long as the account exists; for the limit only the last hour matters.</td></tr>
                 <tr><td>Dev-mode key requests</td><td>As long as the account exists. After the account is deleted the request is detached from it; we delete the device identifier, name and note on request (section 14).</td></tr>
@@ -273,7 +271,7 @@
         <section id="s-delete">
           <h2>14. Deleting your account and data</h2>
           <p>14.1. There is no “Delete account” button in the website interface yet: deletion is done on a request to the operator (section 20). The request must arrive in a way that lets us confirm you own the account.</p>
-          <p>14.2. When an account is deleted, the profile, device links, key issuance counter, email verification tokens and 2FA backup code hashes are deleted with it, together with the Supabase Auth record containing the password hash and the 2FA factor.</p>
+          <p>14.2. When an account is deleted, the profile, device links, key issuance counter, 2FA backup code hashes are deleted with it, together with the Supabase Auth record containing the password hash and the 2FA factor.</p>
           <p>14.3. Dev-mode key requests are detached from the account when it is deleted, but the row (device identifier, device name, note, status) may remain in the database. If you want it deleted as well, include the device identifier in your request: we will delete the record.</p>
           <p>14.4. The operator cannot delete data in your browser: clear it yourself (section 6.5). Deleting the account does not revoke a dev-mode key already issued to you: it is signed and verified in the OS without a network.</p>
           <p>14.5. We may retain a minimum of data if the law obliges us to keep it longer or it is needed to protect against abuse and to settle disputes, and only for as long as necessary.</p>
@@ -366,9 +364,9 @@
             <table>
               <thead><tr><th>Table</th><th>Fields</th><th>Purpose</th></tr></thead>
               <tbody>
-                <tr><td><code>profiles</code></td><td>account id, username, role, creation date, email verified flag</td><td>Profile and access rights</td></tr>
-                <tr><td><code>registration_challenges</code></td><td>email address, token hash, expiry, creation date</td><td>Verification before account creation; the token expires after 24 hours and records are removed on use</td></tr>
-                <tr><td><code>email_verifications</code></td><td>account id, token hash, expiry, time of use, creation date</td><td>Email verification</td></tr>
+                <tr><td><code>profiles</code></td><td>account id, username, role, creation date, legacy email-confirmation flag, not used for access</td><td>Profile and access rights</td></tr>
+                <tr><td><code>registration_challenges</code></td><td>email address, token hash, expiry, creation date</td><td>Legacy registration-confirmation table; not used while confirmation is disabled</td></tr>
+                <tr><td><code>email_verifications</code></td><td>account id, token hash, expiry, time of use, creation date</td><td>Legacy email-confirmation table; not used while confirmation is disabled</td></tr>
                 <tr><td><code>mfa_backup_codes</code></td><td>account id, code hash, time of use, creation date</td><td>2FA backup codes</td></tr>
                 <tr><td><code>device_links</code></td><td>device identifier, account id, link code and its expiry, creation and linking dates</td><td>Connecting a device to an account</td></tr>
                 <tr><td><code>dev_unlocks</code></td><td>device identifier and name, note, source, status, account id, times of submission, decision and use, who decided</td><td>Dev-mode key requests</td></tr>
