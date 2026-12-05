@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Errors and help — DeiX OS</title><meta name="theme-color" content="#109793">
+<link rel="alternate" hreflang="ru" href="/errors"><link rel="alternate" hreflang="en" href="/en/errors">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><script src="/theme.js"></script><link rel="stylesheet" href="/style.css"></head>
+<body data-page="errors"><main class="page wrap"><div class="page-head"><h1>Errors and <span class="grad">help</span></h1><p>Understand DeiX messages and troubleshoot booting safely.</p></div>
+<div class="stack error-guide">
+<section class="panel" aria-labelledby="first-steps"><h2 id="first-steps">Start with a safe check</h2><ol>
+<li>Photograph the first error and preceding lines. Note the image version, laptop model and boot method.</li>
+<li>Download a fresh clean release image and verify its SHA-256 against the published checksum.</li>
+<li>To test without Ventoy, write the extracted <code>.img</code> as a raw disk image to a <strong>separate USB stick</strong>, for example using balenaEtcher. <strong>Everything on the selected stick, including Ventoy, will be erased.</strong> Double-check the target; do not select the internal drive.</li>
+<li>Select the stick in Legacy BIOS / CSM mode in the boot menu, if available. This image uses BIOS; direct UEFI boot is not verified. If CSM is unavailable, try QEMU instead of changing settings at random.</li>
+<li>If possible, compare with QEMU using the same image. A difference helps narrow the problem but does not prove the cause.</li></ol><p>These are diagnostic steps, not a compatibility guarantee. Do not install DeiX to or format the internal drive for this test.</p></section>
+<section class="panel" aria-labelledby="ventoy"><h2 id="ventoy">Ventoy and memdisk</h2><p>Ventoy memdisk and direct USB boot are different paths. A successful QEMU USB test does not verify Ventoy memdisk or a physical laptop. Changes in RAM-disk live mode do not persist across reboot.</p></section>
+<section class="panel" aria-labelledby="codes"><h2 id="codes">Common codes</h2>
+<div class="error-entry"><h3><code>DX-DISK-0004</code> · ATA BSY</h3><p>The driver timed out waiting for the ATA busy flag to clear. An unsupported controller or boot method is possible; this alone does not prove drive failure. Capture the lines before the first error and try a separate stick without Ventoy.</p></div>
+<div class="error-entry"><h3><code>DX-DISK-0002</code> / <code>DX-EXT-0006</code> · read failure</h3><p>A sector read or EXT2 volume access failed. Check the first disk error and image integrity; the EXT2 error may follow a lower-level failure.</p></div>
+<div class="error-entry"><h3><code>DX-ERO-0001</code> · system partition</h3><p>EROFS could not be read or recognised. Check the image and earlier disk errors.</p></div>
+<div class="error-entry"><h3><code>DX-MEM-0001</code> · Page Fault</h3><p>The kernel accessed an unavailable memory page. The code or RIP alone cannot establish why. Capture the entire panic screen, RIP, CR2 and exception code if displayed, plus the preceding lines.</p></div>
+<div class="error-entry"><h3>Report not saved</h3><p>Writes to reserved LBAs 2048–2111 may be an attempt to save a dump after the panic. An isolated excerpt cannot establish the original cause.</p></div></section>
+<section class="panel" aria-labelledby="report"><h2 id="report">What to send the developers</h2><p>Image version and SHA-256, laptop model, BIOS/UEFI mode, boot method, photos of the first error and the full panic screen. Say whether the same image works in QEMU. Do not publish passwords or personal data.</p><a class="btn" href="https://github.com/Atimenka/DeiX/issues" rel="noopener">Report an issue on GitHub</a></section></div></main>
+<script src="/i18n.js"></script><script src="/site.js"></script><script src="/motion.js" defer></script></body></html>
