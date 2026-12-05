@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ошибки и помощь — DeiX OS</title><meta name="theme-color" content="#109793">
+<link rel="alternate" hreflang="ru" href="/errors"><link rel="alternate" hreflang="en" href="/en/errors">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><script src="/theme.js"></script><link rel="stylesheet" href="/style.css"></head>
+<body data-page="errors"><main class="page wrap"><div class="page-head"><h1>Ошибки и <span class="grad">помощь</span></h1><p>Как прочитать сообщение DeiX и безопасно проверить загрузку.</p></div>
+<div class="stack error-guide">
+<section class="panel" aria-labelledby="first-steps"><h2 id="first-steps">Сначала — безопасная проверка</h2><ol>
+<li>Сфотографируйте первую ошибку и строки перед ней. Запишите версию образа, модель ноутбука и способ загрузки.</li>
+<li>Скачайте свежий чистый релизный образ и проверьте SHA-256 по опубликованной контрольной сумме.</li>
+<li>Чтобы проверить загрузку без Ventoy, запишите распакованный <code>.img</code> целиком как raw-образ на <strong>отдельную флешку</strong>, например с помощью balenaEtcher. <strong>Все данные на выбранной флешке, включая Ventoy, будут удалены.</strong> Перепроверьте устройство и не выбирайте внутренний диск.</li>
+<li>В меню загрузки выберите флешку в режиме Legacy BIOS / CSM, если он доступен. Образ использует BIOS; прямая UEFI-загрузка не подтверждена. Если CSM нет, попробуйте QEMU вместо изменения настроек наугад.</li>
+<li>Для сравнения попробуйте тот же образ в QEMU. Различие с ноутбуком помогает локализовать проблему, но не доказывает её причину.</li></ol>
+<p>Это диагностика, а не гарантия совместимости. Не устанавливайте DeiX на внутренний диск и не форматируйте его ради проверки.</p></section>
+<section class="panel" aria-labelledby="ventoy"><h2 id="ventoy">Ventoy и memdisk</h2><p>Ventoy memdisk и прямая загрузка с USB — разные пути. Успешный USB-тест в QEMU не подтверждает работу Ventoy memdisk или физического ноутбука. В live-режиме RAM-диска изменения не сохраняются после перезагрузки.</p></section>
+<section class="panel" aria-labelledby="codes"><h2 id="codes">Частые коды</h2>
+<div class="error-entry"><h3><code>DX-DISK-0004</code> · ATA BSY</h3><p>Драйвер не дождался снятия флага занятости ATA. Возможны несовместимый контроллер или способ загрузки, но это не доказательство неисправности диска. Запишите строки перед первой ошибкой и попробуйте отдельную флешку без Ventoy.</p></div>
+<div class="error-entry"><h3><code>DX-DISK-0002</code> / <code>DX-EXT-0006</code> · чтение</h3><p>Ошибка чтения секторов или обращения EXT2 к тому. Проверьте первую ошибку диска и целостность образа; ошибка EXT2 может быть следствием сбоя нижнего уровня.</p></div>
+<div class="error-entry"><h3><code>DX-ERO-0001</code> · системный раздел</h3><p>Не удалось прочитать или распознать EROFS. Проверьте образ и предшествующие ошибки диска.</p></div>
+<div class="error-entry"><h3><code>DX-MEM-0001</code> · Page Fault</h3><p>Ядро обратилось к недоступной странице памяти. По одному коду или RIP причину не определить. Снимите весь экран паники, RIP, CR2 и код исключения, если они показаны, и строки до паники.</p></div>
+<div class="error-entry"><h3>Отчёт не сохранён</h3><p>Записи в служебные LBA 2048–2111 могут быть попыткой сохранить дамп уже после паники. По одному такому фрагменту нельзя установить первоначальную причину.</p></div></section>
+<section class="panel" aria-labelledby="report"><h2 id="report">Что отправить разработчику</h2><p>Версию и SHA-256 образа, модель ноутбука, режим BIOS/UEFI, способ загрузки, фото первой ошибки и полной паники. Укажите, работает ли тот же образ в QEMU. Не публикуйте пароли и личные данные.</p><a class="btn" href="https://github.com/Atimenka/DeiX/issues" rel="noopener">Сообщить об ошибке на GitHub</a></section></div></main>
+<script src="/i18n.js"></script><script src="/site.js"></script><script src="/motion.js" defer></script></body></html>
