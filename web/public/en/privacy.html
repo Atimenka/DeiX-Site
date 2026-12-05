@@ -19,7 +19,7 @@
     <div class="page-head">
       <h1>Privacy <span class="grad">Policy</span></h1>
       <p>What DeiX OS keeps on the server, what stays in your browser and on your computer, who receives data and how to have it deleted.</p>
-      <p class="legal-meta">Version 1.0 · effective 25 October 2026 · <a href="/privacy">RU version</a></p>
+      <p class="legal-meta">Version 1.1 · effective 5 December 2026 · <a href="/privacy">RU version</a></p>
     </div>
 
     <div class="legal-grid">
@@ -56,9 +56,9 @@
 
         <section id="s-intro">
           <h2>1. General provisions</h2>
-          <p>1.1. This policy applies to the website <b>deix-site.pages.dev</b> (including the API used by the OS), to the English version under <code>/en</code>, to the programming interface <code>/api/*</code> and to the online features of the DeiX OS operating system: dev-mode key requests, linking a device to an account, the update center and image downloads. All of this is called the “Service” below.</p>
+          <p>1.1. This policy applies to the website <b>deix-site.pages.dev</b> (including the API used by the OS), to the English version under <code>/en</code>, to the programming interface <code>/api/*</code> and to the online features of the DeiX OS operating system: dev-mode key requests, linking a device to an account, support requests, the update center and image downloads. All of this is called the “Service” below.</p>
           <p>1.2. The operator of the Service is the project owner, a private individual who runs the project under the name <b>Atimenka</b> (GitHub profile: github.com/Atimenka). DeiX OS is an independent open-source project, not a company: we sell nothing, show no advertising and do not make money from data.</p>
-          <p>1.3. By registering on the website and entering data into its forms you confirm that you have read this policy. If you disagree, do not create an account: browsing the pages, downloading published images and running the OS itself do not require an account. An account is needed for dev-mode key requests and for linking a device.</p>
+          <p>1.3. By registering on the website and entering data into its forms you confirm that you have read this policy. If you disagree, do not create an account: browsing the pages, downloading published images and running the OS itself do not require an account. An account is needed for dev-mode key requests, linking a device and sending support requests.</p>
           <p>1.4. The main principle: <b>the server keeps only what the Service needs to protect itself</b> (email, name, role, password hash, service records). Everything else that concerns you personally and is not needed by the server is kept on your side, encrypted (section 7).</p>
           <p>1.5. The policy is written with the general principles of the EU General Data Protection Regulation (GDPR) and of the Russian Federal Law No. 152-FZ “On Personal Data” in mind: lawfulness, purpose limitation, data minimisation, accuracy, storage limitation, integrity and confidentiality. You may exercise the rights in section 13 regardless of your country of residence.</p>
         </section>
@@ -67,7 +67,7 @@
           <h2>2. In short</h2>
           <ul class="legal-list">
             <li><b>Your password</b> is stored only as an irreversible hash. Nobody can read it, including the operator.</li>
-            <li><b>The server</b> holds your email, username, role, password hash and service records needed for security (section 4 and the appendix).</li>
+            <li><b>Your account</b> stores your email, username, role, password hash and records needed to run the Service. Support requests are sent by email and are not written to the project database.</li>
             <li><b>The names of your devices and the history of issued keys</b> are stored only in your browser, encrypted with your password. They never reach the server.</li>
             <li><b>No advertising, trackers, analytics or third-party scripts.</b> The single exception is the Cloudflare Turnstile captcha on registration and sign-in.</li>
             <li><b>Cookies</b> are only those needed to sign in. There is no consent banner for them, because refusing them would make signing in impossible.</li>
@@ -119,6 +119,8 @@
             <li>Data for advertising and profiling, browser fingerprints, information about other sites you visit.</li>
             <li>Data about children: the Service is not intended for them (section 16).</li>
           </ul>
+          <h3>4.10. Support requests</h3>
+          <p>To submit a request, sign in, provide a contact email address, choose a reason and write a message. The support email contains the address you provide, your username and account id, the selected reason and your message. The site does not store the request in the project database; the email is sent through the configured mail provider to support@deix.work.gd. Do not include passwords, 2FA codes or other secrets.</p>
         </section>
 
         <section id="s-email">
@@ -181,6 +183,7 @@
                 <tr><td>Device linking and dev-mode key requests</td><td>device identifier, device name, note, status, issuance counter</td><td>Performance of the service you requested (Art. 6(1)(b)).</td></tr>
                 <tr><td>Delivering images and updates</td><td>IP address (in the infrastructure and in memory for limits), total download counter</td><td>Legitimate interest in delivering and protecting the Service (Art. 6(1)(f)).</td></tr>
                 <tr><td>Answering requests about your rights, complying with the law</td><td>data needed to verify identity and respond</td><td>Legal obligation and legitimate interest (Art. 6(1)(c), (f)).</td></tr>
+                <tr><td>Replying to a support request</td><td>contact email, account username and id, reason and message</td><td>Performance of the service you requested (Art. 6(1)(b) GDPR).</td></tr>
               </tbody>
             </table>
           </div>
@@ -193,7 +196,7 @@
             <li><b>Passwords:</b> stored only as hashes (Supabase Auth); a wrong password at sign-in gets the same answer and an artificial pause, so as not to reveal whether an account exists.</li>
             <li><b>Connection:</b> all traffic uses HTTPS; cookies carry the Secure, HttpOnly and SameSite=Strict flags.</li>
             <li><b>Strict CSP:</b> only the site’s own scripts and styles and the captcha script are allowed; embedding the site in frames is forbidden.</li>
-            <li><b>Brute-force protection:</b> a captcha on registration and sign-in, limits on registrations, failed sign-ins, 2FA codes and downloads, and a hidden trap field for bots.</li>
+            <li><b>Brute-force protection:</b> a captcha on registration and sign-in, limits on registrations, failed sign-ins, 2FA codes, support requests and downloads, and a hidden trap field for bots.</li>
             <li><b>2FA:</b> TOTP optional for everyone and mandatory for the Owner; backup codes are stored as hashes and work once.</li>
             <li><b>Database:</b> row-level security (RLS) of Supabase is enabled for the tables; the full-access server key is kept only in the function settings and never reaches the browser.</li>
             <li><b>Files:</b> images and updates are in private storage; a download link is signed and valid for 5 minutes.</li>
@@ -212,6 +215,7 @@
                 <tr><td>Cloudflare, Inc. (Pages)</td><td>Hosting, CDN and server functions</td><td>IP address, User-Agent, address and time of the request, request contents (including the password at sign-in, while it travels over HTTPS)</td><td>Cloudflare network; Functions run on Cloudflare infrastructure</td></tr>
                 <tr><td>Supabase</td><td>Database, accounts, file storage</td><td>The data from section 4 and the appendix: email, name, role, password hash, service records, image files</td><td>Region eu-west-1 (Ireland)</td></tr>
                 <tr><td>Cloudflare Inc. (Turnstile)</td><td>“Human or bot” check on registration and sign-in</td><td>IP address, browser information, the result of the check</td><td>Cloudflare network, worldwide</td></tr>
+                <tr><td>Mail provider (SMTP2GO, Resend or Brevo, if configured)</td><td>Delivery of support requests</td><td>Contact email, username and account id, selected reason and message</td><td>Under the selected provider’s terms and region</td></tr>
                 <tr><td>GitHub, Inc.</td><td>Hosting of the source code; links on the site lead to it</td><td>GitHub receives no data from the Service. When you follow a link, GitHub’s rules apply</td><td>United States</td></tr>
               </tbody>
             </table>
@@ -244,6 +248,7 @@
                 <tr><td>Images, updates and their descriptions</td><td>Until the Owner deletes them; they contain no personal data except the Owner’s name.</td></tr>
                 <tr><td>IP-based limit counters</td><td>In function memory, from a minute to an hour; lost when the instance stops.</td></tr>
                 <tr><td>Infrastructure logs (Cloudflare, Supabase)</td><td>Under the providers’ rules and plans. The operator does not export them or keep them separately.</td></tr>
+                <tr><td>Support requests</td><td>In the support inbox as long as needed to answer and handle the request; the provider follows its own rules.</td></tr>
                 <tr><td>Data in your browser</td><td>Until you clear it yourself; session flags — until the tab is closed.</td></tr>
               </tbody>
             </table>
@@ -315,6 +320,7 @@
             <table>
               <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
               <tbody>
+                <tr><td>1.1</td><td>5 December 2026</td><td>Added the support form, support-request data and mail provider.</td></tr>
                 <tr><td>1.0</td><td>25 October 2026</td><td>First edition.</td></tr>
               </tbody>
             </table>
@@ -323,9 +329,9 @@
 
         <section id="s-contact">
           <h2>20. Contact</h2>
-          <p>20.1. For questions about data, for the requests in section 13 and for vulnerability reports, write to the operator through GitHub: <a href="https://github.com/Atimenka/DeiX/issues" rel="noopener">github.com/Atimenka/DeiX/issues</a> or the profile <a href="https://github.com/Atimenka" rel="noopener">github.com/Atimenka</a>.</p>
+          <p>20.1. For general questions, use the <a href="/en/support">support form</a> (sign-in required) or email <a href="mailto:support@deix.work.gd">support@deix.work.gd</a>. The form sends your contact email, account, selected reason and message through the configured mail provider; the site does not store the message in its database. For personal-data requests under section 13 and vulnerability reports, you can also contact the operator through GitHub: <a href="https://github.com/Atimenka/DeiX/issues" rel="noopener">github.com/Atimenka/DeiX/issues</a>.</p>
           <p>20.2. <b>Do not publish personal data, passwords or codes in public reports.</b> Say only that you need a private channel about a data question: we will contact you and confirm your identity without disclosing details in public.</p>
-          <p>20.3. If you are signed in, we may send the reply to the account email.</p>
+          <p>20.3. Support replies go to the contact email you provide in the form. For data-rights requests, we may reply to the account email or ask you to confirm the request from your signed-in session.</p>
         </section>
 
         <section id="s-terms">

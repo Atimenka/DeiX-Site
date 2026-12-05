@@ -404,6 +404,7 @@ globalThis.fetch = async (url, init = {}) => {
 const authHandler = require('../api/auth');
 const adminHandler = require('../api/admin');
 const requestHandler = require('../api/request');
+const supportHandler = require('../api/support');
 const devicesHandler = require('../api/devices');
 const osHandler = require('../api/os');
 const keysHandler = require('../api/keys');
@@ -776,6 +777,39 @@ test('legacy email-verification actions are disabled', async () => {
   }
   const config = await call(authHandler, { action: 'config' });
   assert.equal(config.json.email_verification, false);
+});
+
+test('support requests require sign-in and send to the fixed support inbox', async () => {
+  assert.equal((await call(supportHandler, { action: 'submit' })).status, 401);
+  const reasons = require('../public/support-reasons.json');
+  assert.ok(reasons.length >= 50);
+  assert.equal(new Set(reasons.map((item) => item.id)).size, reasons.length);
+
+  const login = await registerAccount({ ...REG, email: 'helpdesk@example.org', username: 'Help_1' });
+  assert.equal(login.status, 200, JSON.stringify(login.json));
+  const user = sessionOf(login);
+  assert.ok(user.deix_at);
+  process.env.SMTP2GO_API_KEY = 'support-test-key';
+  process.env.MAIL_FROM = 'DeiX OS <no-reply@example.com>';
+  try {
+    assert.equal((await call(supportHandler, { action: 'submit', email: 'bad', reason: 'account_access', message: 'Please help with this issue.' }, { cookies: user })).status, 400);
+    assert.equal((await call(supportHandler, { action: 'submit', email: 'me@example.org', reason: 'unknown', message: 'Please help with this issue.' }, { cookies: user })).status, 400);
+    assert.equal((await call(supportHandler, { action: 'submit', email: 'me@example.org', reason: 'account_access', message: 'short' }, { cookies: user })).status, 400);
+
+    const sent = await call(supportHandler, {
+      action: 'submit', email: 'Me@Example.org', reason: 'account_access',
+      message: 'Please help with <script>alert("x")</script> and my sign-in issue.',
+    }, { cookies: user, headers: { 'x-deix-lang': 'en' } });
+    assert.equal(sent.status, 200);
+    assert.equal(sent.json.message, 'Your support request has been sent.');
+    assert.deepEqual(db.smtp2go.body.to, ['support@deix.work.gd']);
+    assert.match(db.smtp2go.body.text_body, /Contact email: me@example.org/);
+    assert.match(db.smtp2go.body.html_body, /&lt;script&gt;/);
+    assert.doesNotMatch(db.smtp2go.body.html_body, /<script>/);
+  } finally {
+    delete process.env.SMTP2GO_API_KEY;
+    delete process.env.MAIL_FROM;
+  }
 });
 
 test('owner panel needs a two-factor session', async () => {

@@ -14,12 +14,14 @@
 | `/account` | обзор, устройства, dev-ключ, безопасность: 2FA с резервными кодами и смена пароля |
 | `/verify` | старые ссылки показывают, что подтверждение временно отключено |
 | `/request` | заявка на токен для привязанного устройства (только для вошедших) и «Мои заявки» |
+| `/support` | форма обращения в поддержку (нужен вход; почта, причина и сообщение отправляются на support@deix.work.gd) |
 | `/admin` | панель Owner (нужна сессия с 2FA): принять/отклонить/удалить заявку, приём заявок вкл/выкл |
 | `POST /api/auth` | `config`, `me`, `register`, `login`, `logout`, `change_password`, `mfa_verify`, `mfa_status`, `mfa_enroll_start`, `mfa_enroll_finish`, `mfa_disable`, `mfa_backup_regenerate` |
 | `POST /api/os?fn=...` | шлюз для ОС: `begin_device_link`, `device_link_status`, `request_dev_unlock`, `claim_dev_unlock` |
 | `POST /api/devices` | `list`, `link` (код из `dev link`), `unlink` |
 | `POST /api/keys` | `list`, `issue` (офлайн-ключ `dev unlock` для Device ID; нужна переменная `DEV_KEY_PRIVATE`) |
 | `POST /api/request` | `mine`, `submit` |
+| `POST /api/support` | `submit` (требует входа; отправляет обращение на support@deix.work.gd) |
 | `POST /api/admin` | `list`, `decide`, `remove`, `set_open` (только role=owner) |
 
 Все POST требуют заголовок `X-DeiX-CSRF: 1` и same-origin. Сессия — cookies
@@ -29,8 +31,10 @@ Supabase Auth.
 Для Cloudflare Pages задайте в **Settings → Variables and Secrets**:
 `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
 `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `DEV_KEY_PRIVATE` и при необходимости
-`UPDATE_PUBKEY`, `FLOOD_MAX_PER_MINUTE`. Письма подтверждения регистрации
-временно отключены, почтовые ключи для этого не нужны.
+`UPDATE_PUBKEY`, `FLOOD_MAX_PER_MINUTE`. Подтверждение регистрации письмом
+отключено. Для отправки формы поддержки задайте `MAIL_FROM` как переменную и
+один из `RESEND_API_KEY`, `SMTP2GO_API_KEY` или `BREVO_API_KEY` как secret;
+без них на странице останется прямой адрес `support@deix.work.gd`.
 Секретные ключи добавляйте как secrets, не сохраняйте их в Git. `DEIX_DNS_MODE`
 уже настроен в `wrangler.toml`. Схема и создание Owner описаны в
 `../docs/DEVAUTH.md`; тесты API: `npm test` (без сети, Supabase подменён).
