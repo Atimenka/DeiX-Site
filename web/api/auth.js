@@ -69,9 +69,8 @@ function publicUser(user) {
   };
 }
 
-// Базовый URL сайта для ссылок в письмах. Host берём из запроса: на Vercel
-// его ставит край после terminate TLS, подделать его клиент не может;
-// в production дополнительно переопределён переменной SITE_URL.
+// Базовый URL сайта для ссылок в письмах. В production лучше зафиксировать
+// custom domain через SITE_URL; fallback использует host текущего запроса.
 function siteUrl(req) {
   const fixed = (process.env.SITE_URL || '').replace(/\/+$/, '');
   if (fixed) return fixed;

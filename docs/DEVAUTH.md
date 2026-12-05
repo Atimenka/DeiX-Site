@@ -12,7 +12,7 @@ Dev-режим DeiX (`dev on`) активируется через сервер�
 ОС (dev link / dev request / фон-опрос)
         │  HTTPS, POST /api/os?fn=<функция>
         ▼
-   сайт (web/api/os.js, Vercel) ── service_role (только env Vercel)
+   сайт (web/functions/api/os.js → web/api/os.js, Cloudflare Pages Functions) ── service_role (только secret Cloudflare)
         ▼
    Supabase PostgREST ── RPC: begin_device_link, device_link_status,
                               request_dev_unlock, claim_dev_unlock
@@ -76,11 +76,12 @@ owner. Пока owner не создан, имя может занять кто �
 `HttpOnly; Secure; SameSite=Strict`, 30 дней. Истёкший access-токен
 сайт обновляет по refresh-токену сам.
 
-Переменные окружения проекта Vercel (root directory `web`):
+Переменные окружения проекта Cloudflare Pages (root directory `web`):
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` (publishable), `SUPABASE_SERVICE_ROLE_KEY`
-(sensitive), `TURNSTILE_SITE_KEY` и `TURNSTILE_SECRET` (sensitive; без них
-капча отключена, и формы об этом предупреждают). Пароли в репозитории и env
-не хранятся.
+(secret), `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` (secret), `DEV_KEY_PRIVATE`
+(secret), `SITE_URL` и почтовые ключи при включённой отправке. Все секреты
+добавляйте в Cloudflare Dashboard → Workers & Pages → Settings → Variables and
+Secrets. Пароли в репозитории не хранятся.
 
 ОС собирается с одной публичной константой (`src/devauth.rs`): адрес
 шлюза сайта. `service_role`, ключи Supabase и пароль Postgres в ОС не
@@ -91,10 +92,9 @@ owner. Пока owner не создан, имя может занять кто �
 `dev request` печатает «request sent» только если сервер ответил
 `created`. Иначе выводится причина:
 
-* `HTTP 404 ... the site gateway does not know ...` — на Vercel задеплоена
-  старая версия `web/`;
-* `HTTP 401/403` — сайт отверг запрос (например, для проекта Vercel всё ещё
-  включена Vercel Authentication);
+* `HTTP 404 ... the site gateway does not know ...` — на Cloudflare Pages задеплоена
+  старая версия `web/` или API-маршрут не попал в сборку Functions;
+* `HTTP 401/403` — сайт отверг запрос; проверьте, что проект не закрыт Cloudflare Access для публичных посетителей;
 * `HTTP 400: ...` — сообщение функции (например, приём заявок закрыт
   владельцем или слишком много ожидающих заявок);
 * `server unreachable: Сервер не прислал ответа: <причина>; TCP принято N
@@ -110,7 +110,7 @@ owner. Пока owner не создан, имя может занять кто �
 1. В DeiX: `dev id` — печатает Device ID.
 2. На сайте: «Аккаунт» → «Ключ разблокировки dev-режима» → вставить Device ID →
    «Получить ключ». Сервер подписывает `DEIX-DEV-UNLOCK-1 \0 || device_id || nonce`
-   ключом ECDSA P-256 (закрытая часть — переменная `DEV_KEY_PRIVATE` на Vercel,
+   ключом ECDSA P-256 (закрытая часть — secret `DEV_KEY_PRIVATE` в Cloudflare Pages,
    base64 PKCS#8) и показывает ключ один раз: nonce (8 байт) и подпись (64 байта),
    base32, 116 символов, группы по 4.
 3. В DeiX: `dev unlock <ключ>` (дефисы и регистр не важны), затем `dev on`.

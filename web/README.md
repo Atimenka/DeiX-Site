@@ -1,8 +1,9 @@
-# Сайт DeiX (Vercel)
+# Сайт DeiX (Cloudflare Pages)
 
 Публичный сайт про DeiX, форма заявки на одноразовый токен dev-режима и
-панель Owner. Без сборки и без зависимостей: статика в `public/` и две
-serverless-функции в `api/` (Node 22).
+панель Owner. Статика лежит в `public/`, а API выполняется в Pages Functions
+из `functions/api/`. Существующие обработчики из `api/` подключаются через
+совместимый адаптер (Node.js compatibility).
 
 | Путь | Назначение |
 |---|---|
@@ -25,12 +26,18 @@ serverless-функции в `api/` (Node 22).
 `deix_at`/`deix_rt` (HttpOnly, Secure, SameSite=Strict, 30 дней) поверх
 Supabase Auth.
 
-Переменные окружения Vercel: `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
-`SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`
-(без двух последних капча выключена). Схема и создание Owner описаны в
-`docs/DEVAUTH.md`; тесты API: `npm test` (без сети, Supabase подменён).
+Для Cloudflare Pages задайте в **Settings → Variables and Secrets**:
+`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `DEV_KEY_PRIVATE` и при необходимости
+`UPDATE_PUBKEY`, `SITE_URL`, `FLOOD_MAX_PER_MINUTE`, почтовые переменные
+`MAIL_FROM` и один из `SMTP2GO_API_KEY`, `RESEND_API_KEY`, `BREVO_API_KEY`.
+Секретные ключи добавляйте как secrets, не сохраняйте их в Git. `DEIX_DNS_MODE`
+уже настроен в `wrangler.toml`. Схема и создание Owner описаны в
+`../docs/DEVAUTH.md`; тесты API: `npm test` (без сети, Supabase подменён).
 
-Root Directory проекта Vercel — `web`.
+В настройках Pages проекта укажите Root directory `web`, пустую команду
+сборки и output directory `public`. Локально Pages Functions можно запустить
+командой `wrangler pages dev public` из `web/`.
 
 ## Почта и двухфакторная аутентификация
 
@@ -49,11 +56,11 @@ Root Directory проекта Vercel — `web`.
   регистрация в Supabase Auth должна оставаться выключенной.
   Отправитель в Resend должен принадлежать подтверждённому домену, в Brevo —
   подтверждённому адресу отправителя.
-* **Как включить письма** (Vercel → проект → Settings → Environment Variables, затем Redeploy):
+* **Как включить письма** (Cloudflare Dashboard → Workers & Pages → проект → Settings → Variables and Secrets; затем дождитесь нового deployment):
   * SMTP2GO (нужен адрес на собственном домене: Gmail, Yahoo и другие публичные адреса он не принимает ни при регистрации, ни как отправителя): зарегистрируйтесь на smtp2go.com, подтвердите домен (Sending → Verified Senders → Sender domains) или адрес на нём, создайте ключ в Sending → API Keys и задайте `SMTP2GO_API_KEY` и `MAIL_FROM="DeiX OS <noreply@ваш-домен>"`. Бесплатно: 1000 писем в месяц, 200 в день.
   * Brevo (не нужен свой домен, но просит почтовый адрес): подтвердите адрес отправителя в Brevo → Senders, создайте API-ключ (SMTP & API → API Keys) и задайте `BREVO_API_KEY` и `MAIL_FROM="DeiX OS <ваш@подтверждённый.адрес>"`.
   * Resend (нужен свой домен): подтвердите домен в Resend → Domains, создайте ключ, задайте `RESEND_API_KEY` и `MAIL_FROM="DeiX OS <noreply@ваш-домен>"`.
-  * Необязательно: `SITE_URL=https://deix-sepia.vercel.app`.
+  * Необязательно: `SITE_URL` задаёт канонический публичный URL сайта (лучше настроить custom domain Pages).
   * Проверка: зарегистрируйтесь с настоящим адресом, откройте письмо, перейдите по ссылке `/verify?token=…`; в «Аккаунт» почта станет подтверждённой.
 * **2FA (TOTP)** использует MFA Supabase Auth (в проекте включён TOTP).
   Вход: пароль → cookie `deix_mfa` (5 минут, только `/api`) → код →
@@ -85,7 +92,7 @@ Root Directory проекта Vercel — `web`.
 Owner добавляет готовые образы диска в `/admin` → «Версии ОС»; все посетители видят опубликованные на `/download`.
 
 - Миграция `supabase/migrations/20261023120000_os_releases.sql` создаёт таблицу `os_releases` и приватный бакет `os-images` (применить один раз).
-- Файл не проходит через функции Vercel (лимит тела 4,5 МБ): браузер считает SHA-256 и грузит файл прямо в Supabase Storage по одноразовой подписанной ссылке (`release_prepare`), затем сервер сверяет размер объекта (`release_finalize`). Расширения: `.img`, `.img.gz`, `.img.xz`, `.zip`, `.qcow2`.
+- Файл не проходит через Pages Function: браузер считает SHA-256 и грузит файл прямо в Supabase Storage по одноразовой подписанной ссылке (`release_prepare`), затем сервер сверяет размер объекта (`release_finalize`). Это обходит ограничения размера тела API-платформы. Расширения: `.img`, `.img.gz`, `.img.xz`, `.zip`, `.qcow2`.
 - Предел размера — 50 МиБ (бесплатный тариф Supabase; на платном повышается в настройках Storage и в миграции).
 - Скачивание: `GET /api/releases?download=<версия>` отдаёт 302 на подписанную ссылку на 5 минут и увеличивает счётчик; не более 30 скачиваний в час с одного адреса. Список опубликованных версий — `GET /api/releases`.
 - Загрузка и скачивание идут напрямую на `*.supabase.co`: в сетях, где этот домен заблокирован, нужен VPN. Постоянное решение — свой домен для Supabase.
@@ -96,18 +103,16 @@ Owner добавляет готовые образы диска в `/admin` → 
 - Миграция `supabase/migrations/20261023160000_os_updates.sql` создаёт `os_updates` (применить один раз); нагрузка лежит в том же приватном бакете `os-images` по пути `updates/<сборка>/payload.bin`.
 - Owner загружает пакет из `build/update/` (манифест + нагрузка) в `/admin` → «Обновления ОС». Формат пакета и порядок обновления — `docs/UPDATE.md`.
 - ОС берёт `GET /api/update?channel=stable` (манифест вставляется в ответ как текст, байт-в-байт: подпись считается по нему) и `GET /api/update?build=<N>&part=<K>` (куски по 128 КиБ: лимит ответа ОС — 1 МиБ). Подпись проверяет ОС; необязательная переменная `UPDATE_PUBKEY` (130 hex-символов публичного ключа) включает такую же проверку при загрузке пакета владельцем.
-- Лимиты по адресу: манифест 120/ч, куски 600/ч, плюс общий потолок `FLOOD_MAX_PER_MINUTE` (300 запросов в минуту на все API). Счётчики живут в памяти одного экземпляра функции — это защита от одиночного шумного клиента. От распределённого потока защищает фильтр Vercel: Project → Firewall → **Attack Challenge Mode** (включается владельцем вручную; управлять им через API-коннектор нельзя). Страницы остаются открытыми, капча (Turnstile) стоит на регистрации и входе.
-- Адрес для ОС — `deix-atimenkas-projects.vercel.app`: редирект на основной хост действует только для страниц, `/api/*` не перенаправляется (ОС не повторяет POST по `Location`).
+- Лимиты по адресу: манифест 120/ч, куски 600/ч, плюс общий потолок `FLOOD_MAX_PER_MINUTE` (300 запросов в минуту на все API). Счётчики живут в памяти одного экземпляра функции — это защита от одиночного шумного клиента. Для распределённого потока настройте Cloudflare WAF / Rate limiting rules и при необходимости Managed Challenge. Страницы остаются открытыми, капча (Turnstile) стоит на регистрации и входе.
+- Укажите стабильный публичный Pages custom domain в `SITE_URL` и обновите адрес API-шлюза ОС на тот же домен. Не перенаправляйте POST-запросы ОС с `/api/os` на другой хост: клиент ОС не повторяет POST по `Location`.
 
-## Настройки проекта Vercel
+## Настройки Cloudflare Pages
 
-* Root Directory `web`, Output Directory `public`, Install/Build Command —
-  заглушки `echo ...` (сборки нет; пресет Framework выбран `Vite` только
-  ради этого: API Vercel не принимает первый деплой проекта без пресета).
-* Deployment Protection → Vercel Authentication должна быть **выключена**,
-  иначе `*.vercel.app` просит вход в Vercel и сайт недоступен посетителям.
-* Первый деплой сделан из ветки `arena/5fde79b0-deix`; автодеплой по
-  push включается в Settings → Git (Create deployments).
+* Подключите репозиторий в Workers & Pages. Root directory — `web`, Build command — пустая, Build output directory — `public`; Framework preset — `None`.
+* `functions/api/` содержит Pages-обёртки существующих обработчиков из `api/`. `public/_routes.json` направляет в Functions только `/api/*`; остальная статика обслуживается непосредственно Pages CDN. `public/_headers` задаёт защитные заголовки и кеширование статики, а API-обёртка выставляет заголовки для ответов функций.
+* Настройте перечисленные выше переменные и secrets для Production и Preview отдельно. Значения `SUPABASE_SERVICE_ROLE_KEY`, `DEV_KEY_PRIVATE`, `TURNSTILE_SECRET` и ключи почты обязательно должны быть secrets. Не задавайте их в `wrangler.toml` и не включайте в репозиторий.
+* Привяжите custom domain в настройках Pages, проверьте DNS и HTTPS. Обновите `SITE_URL` и адрес сайта в конфигурации ОС на домен Pages.
+* При подключённом Git Pages создаёт deployment из push в выбранную production-ветку; preview deployments создаются для остальных веток. Для локального запуска установите Wrangler и выполните `wrangler pages dev public` из `web/`.
 
 ## Языки
 
@@ -151,4 +156,4 @@ Owner добавляет готовые образы диска в `/admin` → 
 
 - гость без cookie не вызывает Supabase вовсе (`me` отвечает сразу);
 - ответ `me` для вошедшего кэшируется в памяти функции на 20 секунд и сбрасывается любым другим действием с аккаунтом;
-- список релизов (`/api/releases`) и манифест обновления (`/api/update?channel=…`) отдаются с `s-maxage=60`, то есть CDN Vercel держит их минуту и повторные запросы до базы не доходят; всё остальное в `/api` по-прежнему `no-store`.
+- список релизов (`/api/releases`) и манифест обновления (`/api/update?channel=…`) отдаются с `s-maxage=60`, то есть Cloudflare Pages CDN держит их минуту и повторные запросы до базы не доходят; всё остальное в `/api` по-прежнему `no-store`.
