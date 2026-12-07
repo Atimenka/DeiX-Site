@@ -1,0 +1,56 @@
+/* Press-room layout: shared site tokens and components, with restrained page-specific structure. */
+.press-hero { padding: clamp(36px, 6vw, 76px) 0 28px; }
+.press-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .86fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.press-intro h1 { max-width: 720px; margin: 20px 0 18px; font-size: clamp(2.5rem, 6vw, 4.8rem); line-height: 1.03; letter-spacing: -.045em; }
+.press-intro .lead { max-width: 620px; margin: 0 0 28px; color: var(--muted); font-size: clamp(1.05rem, 1.8vw, 1.25rem); }
+.press-updated { margin: 18px 0 0; color: var(--faint); font-size: .9rem; }
+.press-photo-card { overflow: hidden; margin: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--glass); box-shadow: var(--shadow); }
+.press-photo-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.press-photo-card figcaption { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 13px 17px; color: var(--muted); font-size: .88rem; }
+.press-photo-card time { color: var(--text); font-weight: 650; }
+.press-section { padding-top: 66px; }
+.press-section h2 { margin: 0 0 12px; font-size: clamp(1.8rem, 3.5vw, 2.6rem); letter-spacing: -.03em; }
+.press-facts, .press-tech-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.press-facts .card, .press-tech-grid .card { grid-column: auto; }
+.fact-label { display: inline-block; margin-bottom: 9px; color: var(--accent-soft); font-size: .76rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.press-facts h3, .press-tech-grid h3 { margin: 0 0 8px; font-size: 1.12rem; }
+.press-facts p, .press-tech-grid p { margin: 0; color: var(--muted); font-size: .94rem; }
+.press-copy { max-width: 820px; padding-top: 46px; }
+.press-copy h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.press-copy p, .press-source { max-width: 820px; margin: 0; color: var(--muted); }
+.press-two-col { display: grid; grid-template-columns: minmax(220px, .75fr) minmax(0, 1.25fr); gap: 48px; }
+.press-two-col .sub { max-width: 360px; color: var(--muted); }
+.press-timeline { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.press-timeline li { position: relative; padding: 0 0 28px 28px; border-left: 1px solid rgb(var(--ac) / .55); }
+.press-timeline li:last-child { padding-bottom: 0; border-left-color: transparent; }
+.press-timeline li::before { position: absolute; top: 7px; left: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent-soft); box-shadow: 0 0 18px rgb(var(--ac) / .75); content: ""; }
+.press-timeline time { color: var(--accent-soft); font-size: .88rem; font-weight: 700; }
+.press-timeline h3 { margin: 4px 0; font-size: 1.15rem; }
+.press-timeline p { margin: 0; color: var(--muted); }
+.press-source { margin-top: 20px; }
+.press-assets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.asset-card { grid-column: auto; overflow: hidden; padding: 0; }
+.asset-image-link { display: block; overflow: hidden; background: var(--bg-soft); }
+.asset-image-link img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .35s ease; }
+.asset-image-link:hover img { transform: scale(1.025); }
+.asset-copy { padding: 20px 22px 22px; }
+.asset-copy h3 { margin: 0 0 7px; }
+.asset-copy p { min-height: 3.2em; margin: 0 0 16px; color: var(--muted); font-size: .94rem; }
+.logo-asset { display: flex; flex-direction: column; }
+.brand-mark { display: grid; min-height: 190px; place-items: center; background: radial-gradient(ellipse at center, rgb(var(--ac) / .17), transparent 70%), var(--bg-soft); }
+.brand-mark img { width: 112px; height: 112px; }
+.press-faq { max-width: 900px; }
+.press-links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--border); font-size: .92rem; }
+@media (max-width: 760px) {
+  .press-hero-grid, .press-two-col { grid-template-columns: 1fr; }
+  .press-hero-grid { gap: 28px; }
+  .press-two-col { gap: 22px; }
+  .press-facts, .press-tech-grid { grid-template-columns: 1fr; }
+  .press-assets { grid-template-columns: 1fr; }
+  .press-section { padding-top: 54px; }
+  .asset-copy p { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asset-image-link img { transition: none; }
+  .asset-image-link:hover img { transform: none; }
+}

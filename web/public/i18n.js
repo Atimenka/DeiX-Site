@@ -19,6 +19,7 @@ function otherLangPath() {
 }
 
 const EN = {
+  'Пресс-кит': 'Press Kit',
   'Обновления ОС': 'OS updates',
   'Выберите файлы манифеста и нагрузки': 'Choose the manifest and payload files',
   'Размер нагрузки не совпадает с манифестом': 'The payload size does not match the manifest',
