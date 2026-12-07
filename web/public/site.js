@@ -140,6 +140,7 @@ const NAV_LINKS = [
   ['wallpapers', '/wallpapers', tr('Обои')],
   ['request', '/request', tr('Заявки')],
   ['support', '/support', tr('Поддержка')],
+  ['press', '/press', tr('Пресс-кит')],
 ];
 
 function buildLayout() {
@@ -248,6 +249,7 @@ function buildLayout() {
         el('a', { href: lp('/wallpapers'), text: tr('Обои') }),
         el('a', { href: lp('/request'), text: tr('Заявки') }),
         el('a', { href: lp('/support'), text: tr('Поддержка') }),
+        el('a', { href: lp('/press'), text: tr('Пресс-кит') }),
         el('a', { href: lp('/register'), text: tr('Регистрация') }),
         el('a', { href: lp('/privacy'), text: tr('Конфиденциальность') }),
         el('a', { href: 'https://github.com/Atimenka/DeiX', rel: 'noopener', text: 'GitHub' }),

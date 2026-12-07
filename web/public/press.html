@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Press Kit — DeiX OS</title>
+  <meta name="description" content="Official DeiX press room: project overview, verified technical information, history and media assets.">
+  <meta name="theme-color" content="#109793">
+  <link rel="alternate" hreflang="en" href="/en/press">
+  <link rel="alternate" hreflang="x-default" href="/press">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/theme.js"></script>
+  <link rel="preload" href="/vendor/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/press.css">
+</head>
+<body data-page="press">
+  <main>
+    <section class="press-hero">
+      <div class="wrap press-hero-grid">
+        <div class="press-intro">
+          <span class="chip"><span class="dot"></span>Official press room</span>
+          <h1>DeiX, <span class="grad">from the ground up.</span></h1>
+          <p class="lead">An independent 64-bit operating-system project for x86_64, built from scratch with Rust and Assembly by a young developer.</p>
+          <div class="cta">
+            <a class="btn primary large" href="mailto:deix.team@deix.work.gd">Contact Press <span aria-hidden="true">↗</span></a>
+            <a class="btn large" href="/en">Explore DeiX <span aria-hidden="true">→</span></a>
+          </div>
+          <p class="press-updated">A concise, fact-checked reference for media and the curious.</p>
+        </div>
+        <figure class="press-photo-card">
+          <img src="/hardware-first-boot.jpg" alt="DeiX running on an ASUS laptop during its first successful boot on physical hardware." width="1024" height="768" fetchpriority="high">
+          <figcaption><time datetime="2026-11-25">25 November 2026</time><span>First successful boot on physical hardware</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="block press-section" aria-labelledby="at-a-glance">
+      <div class="wrap">
+        <span class="eyebrow">At a glance</span>
+        <h2 id="at-a-glance">The project in brief</h2>
+        <div class="press-facts">
+          <article class="card"><span class="fact-label">What</span><h3>A 64-bit operating system</h3><p>Designed for x86_64, with its own kernel and boot chain.</p></article>
+          <article class="card"><span class="fact-label">Built with</span><h3>Rust + Assembly</h3><p>DeiX is developed from scratch rather than based on Linux.</p></article>
+          <article class="card"><span class="fact-label">Project began</span><h3><time datetime="2026-07-07">7 July 2026</time></h3><p>An independent project led by a young developer.</p></article>
+        </div>
+        <div class="press-copy">
+          <h2>What is DeiX?</h2>
+          <p>DeiX is an experimental, independently developed operating system. Its project materials describe a custom kernel, a boot path from MBR through stage two into x86_64 long mode, and a graphical environment. It runs in QEMU and has also booted on physical hardware. This is an ongoing project, not a product of a registered company.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block press-section" aria-labelledby="history-title">
+      <div class="wrap press-two-col">
+        <div>
+          <span class="eyebrow">A short timeline</span>
+          <h2 id="history-title">Milestones</h2>
+          <p class="sub">Two dated moments in the project's development.</p>
+        </div>
+        <ol class="press-timeline">
+          <li><time datetime="2026-07-07">7 July 2026</time><h3>Development begins</h3><p>The start of work on DeiX.</p></li>
+          <li><time datetime="2026-11-25">25 November 2026</time><h3>First successful physical-hardware boot</h3><p>DeiX boots on an ASUS laptop. The photograph in this press kit documents that milestone.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="block press-section" aria-labelledby="technical-title">
+      <div class="wrap">
+        <span class="eyebrow">Technical overview</span>
+        <h2 id="technical-title">A custom system, described plainly</h2>
+        <p class="sub">The details below reflect the project's published overview; they are not claims of certification or production readiness.</p>
+        <div class="press-tech-grid">
+          <article class="card"><h3>Boot and kernel</h3><p>The documented boot sequence is MBR → stage2 → long mode → <code>kernel.bin</code>. The kernel is written in Rust and Assembly for x86_64.</p></article>
+          <article class="card"><h3>Storage</h3><p>The system partition uses read-only EROFS; the user-data partition uses ext2/4.</p></article>
+          <article class="card"><h3>Graphics and networking</h3><p>The published overview describes VBE graphics and a project-built network implementation. DeiX has been tested in QEMU and on physical hardware.</p></article>
+        </div>
+        <p class="press-source">For implementation details and the current source, see the <a href="https://github.com/Atimenka/DeiX" rel="noopener">DeiX GitHub repository</a>.</p>
+      </div>
+    </section>
+
+    <section class="block press-section" aria-labelledby="assets-title">
+      <div class="wrap">
+        <span class="eyebrow">Media assets</span>
+        <h2 id="assets-title">Existing project media</h2>
+        <p class="sub">Only real, currently available project assets are listed here. For questions about reuse, please contact the project.</p>
+        <div class="press-assets">
+          <article class="card asset-card">
+            <a class="asset-image-link" href="/hardware-first-boot.jpg"><img src="/hardware-first-boot.jpg" alt="Full-size photograph of DeiX on an ASUS laptop at its first physical-hardware boot." width="1024" height="768" loading="lazy"></a>
+            <div class="asset-copy"><span class="fact-label">Photograph · JPG</span><h3>First boot on physical hardware</h3><p>DeiX running on an ASUS laptop, photographed on 25 November 2026.</p><a class="btn small" href="/hardware-first-boot.jpg" download>Download photograph</a></div>
+          </article>
+          <article class="card asset-card logo-asset">
+            <a class="brand-mark" href="/favicon.svg" aria-label="Open the existing DeiX site icon"><img src="/favicon.svg" alt="Existing DeiX site icon"></a>
+            <div class="asset-copy"><span class="fact-label">Site favicon · SVG</span><h3>Existing site icon</h3><p>The site's existing favicon is available as-is. No dedicated logo package or additional screenshots are included in this press kit.</p><a class="btn small" href="/favicon.svg" download>Download SVG icon</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block press-section" aria-labelledby="faq-title">
+      <div class="wrap">
+        <span class="eyebrow">Press FAQ</span>
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <div class="faq press-faq">
+          <details><summary>What exactly is DeiX?</summary><p>An independent, experimental 64-bit operating system project for x86_64, developed from scratch.</p></details>
+          <details><summary>Is DeiX based on Linux?</summary><p>No. The project describes its own kernel and boot chain; it is not a Linux distribution.</p></details>
+          <details><summary>Which programming languages are used?</summary><p>Rust and Assembly are used to build the operating system.</p></details>
+          <details><summary>Does it run on physical hardware?</summary><p>Yes. The first successful boot on physical hardware took place on 25 November 2026; the photo above documents DeiX on an ASUS laptop. The project also runs in QEMU.</p></details>
+          <details><summary>Is the source code public?</summary><p>The project source is available in the <a href="https://github.com/Atimenka/DeiX" rel="noopener">public GitHub repository</a>.</p></details>
+          <details><summary>Who develops DeiX?</summary><p>DeiX is an independent project developed by a young developer. It is not presented as a registered company or corporation.</p></details>
+        </div>
+        <div class="press-links" aria-label="Official DeiX links">
+          <a href="https://www.deix.work.gd/">Official website</a>
+          <a href="https://github.com/Atimenka/DeiX" rel="noopener">Source code on GitHub</a>
+          <a href="/en/#history">Project history</a>
+          <a href="mailto:deix.team@deix.work.gd">deix.team@deix.work.gd</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/i18n.js"></script>
+  <script src="/site.js"></script>
+  <script src="/motion.js" defer></script>
+</body>
+</html>
