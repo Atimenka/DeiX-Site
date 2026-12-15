@@ -232,7 +232,7 @@ function buildLayout() {
   nav.append(
     el('div', { class: 'wrap' }, [
       el('div', { class: 'nav-bar' }, [
-        el('a', { class: 'brand', href: lp('/') }, [el('img', { src: '/favicon.svg', alt: '' }), document.createTextNode('DeiX OS')]),
+        el('a', { class: 'brand', href: lp('/') }, [el('img', { src: '/logo.png', alt: '' }), document.createTextNode('DeiX OS')]),
         links,
         el('div', { class: 'nav-tools' }, [modeWrap, langBtn, themeBtn, burger]),
       ]),
