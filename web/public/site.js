@@ -216,7 +216,11 @@ function buildLayout() {
     { id: 'main-navigation', class: 'links', 'aria-label': tr('Основная навигация') },
     NAV_LINKS.map(([key, href, label]) => el('a', { class: `link${key === page ? ' active' : ''}`, href: lp(href), text: label })),
   );
-  links.append(el('a', { class: 'link', href: 'https://github.com/Atimenka/DeiX', rel: 'noopener', text: 'GitHub' }), el('span', { id: 'nav-auth', class: 'nav-auth' }));
+  links.append(
+    el('a', { class: 'link', href: 'https://github.com/Atimenka/DeiX', rel: 'noopener', text: 'GitHub' }),
+    el('a', { class: 'link', href: 'https://www.reddit.com/r/DeiXOS/', rel: 'noopener', text: 'Reddit' }),
+    el('span', { id: 'nav-auth', class: 'nav-auth' }),
+  );
   links.addEventListener('click', (event) => {
     if (event.target.closest('a')) setMenuOpen(false);
   });
@@ -253,6 +257,7 @@ function buildLayout() {
         el('a', { href: lp('/register'), text: tr('Регистрация') }),
         el('a', { href: lp('/privacy'), text: tr('Конфиденциальность') }),
         el('a', { href: 'https://github.com/Atimenka/DeiX', rel: 'noopener', text: 'GitHub' }),
+        el('a', { href: 'https://www.reddit.com/r/DeiXOS/', rel: 'noopener', text: 'Reddit' }),
       ]),
     ]),
   ]);
