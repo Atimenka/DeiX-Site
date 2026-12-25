@@ -456,3 +456,7 @@ enhancePasswords();
 enhanceMotion();
 renderNav();
 siteStatusBanner();
+const winterScript = document.createElement('script');
+winterScript.src = '/winter.js';
+winterScript.async = true;
+document.head.append(winterScript);
