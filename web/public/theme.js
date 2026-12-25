@@ -9,19 +9,6 @@
     theme = 'dark';
   }
   root.setAttribute('data-theme', theme);
-  var winterWindow = (function () {
-    var now = new Date();
-    var month = now.getMonth();
-    var day = now.getDate();
-    return (month === 11 && day >= 24) || (month === 0 && day <= 3);
-  })();
-  var winterPreference = null;
-  try {
-    winterPreference = localStorage.getItem('deix-winter-theme');
-  } catch (e) {
-    winterPreference = null;
-  }
-  root.setAttribute('data-winter', winterPreference === 'on' || (winterPreference !== 'off' && winterWindow) ? 'on' : 'off');
   var mode = 'beauty';
   try {
     var savedMode = localStorage.getItem('deix-mode');
